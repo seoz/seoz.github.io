@@ -401,7 +401,9 @@ export function AdminDashboard() {
     if (!validItemPhotos(itemDraft)) return setNotice("Add up to 6 valid HTTP(S) or local item photo URLs.");
     const id = itemDraft.id || crypto.randomUUID();
     const next = { ...itemDraft, id, updatedAt: new Date().toISOString() };
+    setItemDraft((current) => current ? { ...current, id } : current);
     runMutation(async () => {
+      let savedEntryIds = next.entryIds;
       if (next.section === "talks" && /^\d{4}$/.test(next.period.trim())) {
         const batch = writeBatch(db);
         const entries = next.highlights ?? [];
@@ -410,10 +412,11 @@ export function AdminDashboard() {
         entries.forEach((entry, index) => batch.set(doc(db, "talkEntries", entryIds[index]), { id: entryIds[index], yearId: id, entry }));
         (itemDraft.entryIds ?? []).filter((entryId) => !entryIds.includes(entryId)).forEach((entryId) => batch.delete(doc(db, "talkEntries", entryId)));
         await batch.commit();
+        savedEntryIds = entryIds;
       } else {
         await setDoc(doc(db, "timeline", id), next);
       }
-      setItemDraft(null);
+      setItemDraft((current) => current?.id === id ? { ...current, updatedAt: next.updatedAt, ...(savedEntryIds !== undefined ? { entryIds: savedEntryIds } : {}) } : current);
     }, itemDraft.id ? "Timeline item updated." : "Timeline item added.");
   };
 

@@ -191,3 +191,5 @@ The combined count reads only `talks` timeline records. Highlights take preceden
 The Korean software-experience label (“소프트웨어 경력”) stays on one line without a fixed maximum width. The statistics cell can wrap the label below the duration on narrow screens.
 
 Supporting English employer tenures align to the right with a compact gap between each value and label. The Korean Samsung duration includes its unit (“6년”); Korean supporting tenures retain their right-aligned stacked layout.
+
+Timeline **Save item** keeps the editor open. New items retain their generated document ID for subsequent saves, and saved yearly entry IDs are retained so later deletions remove the correct child records. Edits made while a save is pending stay in the draft. No schema or security-rule changes are required.
