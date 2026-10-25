@@ -695,8 +695,8 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
                 const talkEngagementMetrics = getTalkMetrics(items);
                 const countLabel = isTalksSection
                   ? language === "en"
-                    ? `${talkEngagementMetrics.engagements}+ engagements · ${talkEngagementMetrics.activeYears} years`
-                    : `${talkEngagementMetrics.engagements}+개 활동 · ${talkEngagementMetrics.activeYears}년`
+                    ? `${talkEngagementMetrics.engagements} engagements · ${talkEngagementMetrics.activeYears} years`
+                    : `${talkEngagementMetrics.engagements}개 활동 · ${talkEngagementMetrics.activeYears}년`
                   : language === "en"
                   ? `${items.length} ${items.length === 1 ? copy.archiveEntry : copy.archiveEntries}`
                   : `${items.length}${copy.archiveEntries}`;
@@ -735,7 +735,7 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
                             key={label}
                             className="px-5 py-4 sm:px-6"
                           >
-                            <p className="text-2xl font-black leading-none tracking-[-0.045em]" style={{ color: sectionAccent }}>{value}+</p>
+                            <p className="text-2xl font-black leading-none tracking-[-0.045em]" style={{ color: sectionAccent }}>{value}</p>
                             <p className="mt-1.5 text-[11px] font-bold leading-4 text-[var(--muted)]">{label}</p>
                           </div>
                         ))}
