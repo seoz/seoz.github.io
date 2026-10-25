@@ -176,3 +176,5 @@ Hero statistic accent values share `clamp(2rem, 3.2vw, 3rem)` (32–48px with a 
 The combined count reads only `talks` timeline records. Highlights take precedence over legacy Markdown bullets; records without either count as one standalone title. Empty entries are skipped, translations count once, missing highlight tags inherit parent tags, and explicit empty tags remain unclassified. The hero uses the full timeline while the chapter uses filtered records. The chapter displays the exact computed category count without a “+” suffix; its header also displays an exact count of all nonempty engagements regardless of category in both languages. Generic `media` tags alone do not enter the combined count.
 
 The Korean software-experience label (“소프트웨어 경력”) stays on one line without a fixed maximum width. The statistics cell can wrap the label below the duration on narrow screens.
+
+Supporting English employer tenures align to the right with a compact gap between each value and label. The Korean Samsung duration includes its unit (“6년”); Korean supporting tenures retain their right-aligned stacked layout.

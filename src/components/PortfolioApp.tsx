@@ -531,11 +531,11 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
               <p className="mt-1.5 text-base font-black leading-6 text-[var(--ink)]">{copy.stats[1]}</p>
             </div>
             <div className="grid gap-3 border-l border-[var(--line-strong)] pl-4">
-              <div className={`flex ${language === "ko" ? "flex-col items-end gap-1 text-right" : "flex-wrap items-baseline justify-between gap-2"}`}>
-                <p className="text-[26px] font-black leading-none text-[var(--ink)]">6</p>
+              <div className={`flex ${language === "ko" ? "flex-col items-end gap-1 text-right" : "flex-wrap items-baseline justify-end gap-2"}`}>
+                <p className="text-[26px] font-black leading-none text-[var(--ink)]">{copy.samsungDuration}</p>
                 <p className="max-w-24 text-right text-[13px] font-bold leading-5 text-[var(--muted)]">{copy.stats[2]}</p>
               </div>
-              <div className={`flex ${language === "ko" ? "flex-col items-end gap-1 text-right" : "flex-wrap items-baseline justify-between gap-2"}`}>
+              <div className={`flex ${language === "ko" ? "flex-col items-end gap-1 text-right" : "flex-wrap items-baseline justify-end gap-2"}`}>
                 <p className={`whitespace-nowrap ${language === "ko" ? "text-xl" : "text-[26px]"} font-black leading-none text-[var(--ink)]`}>6{copy.yearsOrMore}</p>
                 <p className="max-w-24 text-right text-[13px] font-bold leading-5 text-[var(--muted)]">{copy.stats[3]}</p>
               </div>
