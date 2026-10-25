@@ -522,7 +522,7 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
         <div className="mx-auto grid max-w-[1480px] grid-cols-1 gap-px bg-[var(--line)] sm:grid-cols-2">
           <div className="flex min-h-28 flex-wrap items-center justify-between gap-4 bg-[var(--surface)] px-5 py-5 sm:px-7 lg:px-8">
             <p className="whitespace-nowrap text-[clamp(2rem,3.2vw,3rem)] font-black leading-none tracking-[-0.06em] text-[var(--accent)]">{copy.experienceDuration}</p>
-            <p className="ml-auto max-w-28 text-right text-base font-bold leading-6 text-[var(--muted)] lg:text-lg">{copy.stats[0]}</p>
+            <p className={`ml-auto text-right text-base font-bold leading-6 text-[var(--muted)] lg:text-lg ${language === "ko" ? "shrink-0 whitespace-nowrap" : "max-w-28"}`}>{copy.stats[0]}</p>
           </div>
 
           <div className="grid min-h-28 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 bg-[var(--surface)] px-5 py-5 sm:gap-4 lg:px-8">
