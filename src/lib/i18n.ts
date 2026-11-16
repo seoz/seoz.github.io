@@ -4,10 +4,8 @@ export const DEFAULT_LANGUAGE: Language = "en";
 
 export const uiCopy = {
   en: {
-    navPress: "Press",
-    navWork: "Work",
-    navStory: "Mentoring",
-    navConnect: "Connect",
+    navHome: "Home",
+    navCareers: "Careers",
     locationPrefix: "Based in",
     explore: "Explore the journey",
     contact: "Start a conversation",
@@ -62,10 +60,8 @@ export const uiCopy = {
   },
   ko: {
     heroLinkedin: "LinkedIn에서 연결하기",
-    navPress: "미디어",
-    navWork: "활동",
-    navStory: "멘토링",
-    navConnect: "연락",
+    navHome: "홈",
+    navCareers: "커리어",
     locationPrefix: "거주",
     explore: "여정 살펴보기",
     contact: "대화 시작하기",

@@ -31,6 +31,7 @@ import type { Language, PortfolioContent, TimelineItem } from "@/src/types/conte
 
 type PortfolioAppProps = {
   previewContent?: PortfolioContent;
+  page?: "home" | "careers";
 };
 
 
@@ -261,7 +262,7 @@ function TimelineCard({
   );
 }
 
-export function PortfolioApp({ previewContent }: PortfolioAppProps) {
+export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProps) {
   const portfolio = usePortfolioContent();
   const content = previewContent ?? portfolio.content;
   const loading = previewContent ? false : portfolio.loading;
@@ -420,18 +421,16 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
   const googleYears = Math.max(0, today.getFullYear() - 2015 - (today.getMonth() < 2 ? 1 : 0));
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[var(--canvas)] text-[var(--ink)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--canvas)] text-[var(--ink)]">
       <header className="site-header sticky top-0 z-50 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--canvas)_88%,transparent)] backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-[1480px] items-center justify-between gap-2 px-3 sm:px-5 md:h-[72px] md:px-8 lg:px-12">
-          <a className="max-w-[22%] shrink-0 truncate text-sm font-black tracking-[0.04em] md:max-w-none md:text-xl md:tracking-[0.12em]" href="#top">
+          <Link className="min-w-0 max-w-[32%] truncate text-sm font-black tracking-[0.04em] md:max-w-none md:text-xl md:tracking-[0.12em]" href={`/?lang=${language}`}>
             {localize(profile.name, language)}<span className="text-[var(--accent)]">.</span>
-          </a>
+          </Link>
 
-          <nav className="flex min-w-0 flex-1 items-center justify-start gap-0 overflow-x-auto whitespace-nowrap md:flex-none md:justify-center md:gap-1" aria-label="Primary navigation">
-            <a className="nav-link" href="#press">{copy.navPress}</a>
-            <a className="nav-link" href="#work">{copy.navWork}</a>
-            <a className="nav-link" href="#story">{copy.navStory}</a>
-            <a className="nav-link" href="#connect">{copy.navConnect}</a>
+          <nav className="primary-navigation flex min-w-0 shrink-0 items-center justify-start gap-0 overflow-x-auto whitespace-nowrap md:flex-none md:justify-center md:gap-1" aria-label="Primary navigation">
+            <Link className="nav-link" href={`/?lang=${language}`} aria-current={page === "home" ? "page" : undefined}>{copy.navHome}</Link>
+            <Link className="nav-link" href={`/careers/?lang=${language}`} aria-current={page === "careers" ? "page" : undefined}>{copy.navCareers}</Link>
           </nav>
 
           <div className="flex shrink-0 items-center gap-1 md:gap-2">
@@ -461,6 +460,8 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
 
       </header>
 
+      <main>
+      {page === "home" && <>
       <section id="top" className="mx-auto grid w-full max-w-[1480px] gap-8 px-5 pb-8 pt-10 sm:px-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(340px,.55fr)] lg:gap-y-6 lg:px-12 lg:pb-12 lg:pt-12">
         <p className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] text-[var(--accent)] lg:col-start-1 lg:row-start-1">
               <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
@@ -498,6 +499,12 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
               {copy.heroLinkedin}
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
+          </div>
+
+          <div className="mt-6">
+            <Link className="primary-button" href={`/careers/?lang=${language}`}>
+              {copy.explore} <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
           </div>
 
           {focus.items.length > 0 && <div className="mt-auto pt-8">
@@ -611,12 +618,14 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
         </div>
       </section>
 
-      <section id="work" className="scroll-mt-24 bg-[var(--canvas)] px-5 pb-16 pt-8 sm:px-8 lg:px-12 lg:pb-20 lg:pt-12">
+      </>}
+
+      {page === "careers" && <section id="work" className="scroll-mt-24 bg-[var(--canvas)] px-5 pb-16 pt-8 sm:px-8 lg:px-12 lg:pb-20 lg:pt-12">
         <div className="mx-auto max-w-[1384px]">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,.62fr)] lg:items-end">
             <div>
               <p className="section-eyebrow">{copy.archiveEyebrow}</p>
-              <h2 className="mt-3 max-w-3xl text-[clamp(2.4rem,5vw,5rem)] font-black leading-[0.95] tracking-[-0.055em] text-balance">{copy.archiveTitle}</h2>
+              <h1 className="mt-3 max-w-3xl text-[clamp(2.4rem,5vw,5rem)] font-black leading-[0.95] tracking-[-0.055em] text-balance">{copy.archiveTitle}</h1>
             </div>
             <p className="max-w-xl text-sm leading-6 text-[var(--muted)] lg:justify-self-end">{copy.archiveBody}</p>
           </div>
@@ -750,8 +759,9 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
             <div className="mt-6">{filteredItems.map((item) => <TimelineCard key={item.id} item={item} language={language} labelLookup={labelLookup} featuredLabel={copy.featured} expanded={expandedItems.has(item.id)} onToggle={() => toggleItem(item.id)} detailsLabel={copy.details} collapseLabel={copy.collapse} />)}</div>
           )}
         </div>
-      </section>
+      </section>}
 
+      {page === "home" && <>
       <section id="story" className="scroll-mt-24 border-y border-[var(--line)] bg-[var(--ink)] px-5 py-12 text-[var(--canvas)] sm:px-8 lg:px-12 lg:py-16">
         <div className="mx-auto max-w-[1384px]">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,.7fr)] lg:items-end">
@@ -798,6 +808,9 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
         </div>
       </section>
 
+      </>}
+      </main>
+
       <footer className="border-t border-[var(--line)] px-5 py-8 sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[1384px] flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -815,6 +828,6 @@ export function PortfolioApp({ previewContent }: PortfolioAppProps) {
           </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

@@ -18,7 +18,7 @@ Admin browser ──> Google OAuth (Firebase Auth)
              └──> Storage uploads ──> rules repeat identity + file checks
 ```
 
-The public page renders immediately from realistic local seed data. When Firebase is configured, live snapshots from the named `seozcom` Firestore database replace each content collection independently. A failed remote read keeps the last usable data instead of blanking the page.
+The public Home (`/`) and Careers (`/careers/`) pages render immediately from realistic local seed data. When Firebase is configured, live snapshots from the named `seozcom` Firestore database replace each content collection independently. A failed remote read keeps the last usable data instead of blanking the page.
 
 ## 3. Data model
 
@@ -180,3 +180,9 @@ The Korean software-experience label (“소프트웨어 경력”) stays on one
 Supporting English employer tenures align to the right with a compact gap between each value and label. The Korean Samsung duration includes its unit (“6년”); Korean supporting tenures retain their right-aligned stacked layout.
 
 Timeline **Save item** keeps the editor open and displays saving, success, or error feedback in its footer. **Close** dismisses the editor. New items retain their generated document ID for subsequent saves, and saved yearly entry IDs are retained so later deletions remove the correct child records. Edits made while a save is pending stay in the draft. No schema or security-rule changes are required.
+
+Public routing uses `app/page.tsx` for Home and `app/careers/page.tsx` for the full Career journey archive. Both use `PortfolioApp` with an explicit page variant, sharing the header, footer, localization, theme controls, and content fallback. Home retains the profile, statistics, Press, donation mentoring, and contact sections, with an “Explore the journey” link to Careers. The top navigation contains only Home / 홈 and Careers / 커리어, using Next.js links with the active language query and `aria-current="page"`. Careers starts with its own level-one heading and retains all archive sections, filters, search, group/timeline views, details, and photo dialogs. Both routes are statically exported for direct navigation on Firebase Hosting. Existing keyboard focus, reduced-motion rules, and responsive header behavior apply to both. This routing change introduces no data-model or security-rule changes.
+
+The Home / Careers menu uses a bordered pill container, larger bold labels, 44px minimum link targets, and a solid high-contrast active-page highlight. Compact mobile spacing keeps the menu in the single-row header; keyboard focus and reduced-motion support remain available in both themes and languages.
+
+The primary menu sizes to its two links at every breakpoint instead of stretching into unused header space.
