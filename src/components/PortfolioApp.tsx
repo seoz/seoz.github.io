@@ -50,7 +50,7 @@ function ProfileImage({ src, name }: { src: string; name: string }) {
 
   if (!src || failed) {
     return (
-      <div className="flex h-full min-h-[400px] items-center justify-center bg-[var(--surface)] text-6xl font-black text-[var(--ink)] sm:min-h-[496px]">
+      <div className="flex h-44 items-center justify-center bg-[var(--surface-soft)] text-4xl font-black text-[var(--ink)] sm:h-56 lg:h-full lg:min-h-[496px] lg:text-6xl">
         {name
           .split(" ")
           .map((part) => part[0])
@@ -62,7 +62,7 @@ function ProfileImage({ src, name }: { src: string; name: string }) {
 
   return (
     <img
-      className="h-full min-h-[400px] w-full object-cover object-top grayscale-[8%] sm:min-h-[496px]"
+      className="h-44 w-full object-cover object-top grayscale-[8%] sm:h-56 lg:h-full lg:min-h-[496px]"
       src={src}
       alt={`Portrait of ${name}`}
       onError={() => setFailed(true)}
@@ -462,23 +462,25 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
 
       <main>
       {page === "home" && <>
-      <section id="top" className="mx-auto grid w-full max-w-[1480px] gap-8 px-5 pb-8 pt-10 sm:px-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(340px,.55fr)] lg:gap-y-6 lg:px-12 lg:pb-12 lg:pt-12">
+      <section id="top" className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 pb-8 pt-7 lg:gap-8 sm:px-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(340px,.55fr)] lg:gap-y-6 lg:px-12 lg:pb-12 lg:pt-12">
         <p className="flex items-center gap-3 text-xs font-black uppercase tracking-[0.2em] text-[var(--accent)] lg:col-start-1 lg:row-start-1">
               <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
               {localize(profile.location, language)} · {language === "en" ? "Global technology leader" : "글로벌 테크놀로지 리더"}
             </p>
-        <aside className="relative min-h-[430px] p-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 sm:min-h-[520px] sm:p-3">
-          <div className="absolute inset-2 translate-x-3 translate-y-3 border border-[var(--line-strong)] bg-[var(--surface-soft)] sm:inset-3 sm:translate-x-4 sm:translate-y-4" aria-hidden="true" />
-          <div className="absolute -left-1 top-14 z-20 h-28 w-1 bg-[var(--accent)]" aria-hidden="true" />
-          <div className="relative h-full overflow-hidden border border-[var(--line-strong)] bg-[var(--surface)] shadow-[0_28px_70px_rgba(16,36,62,0.16)]">
-            <div className="relative border-b border-white/15 lg:absolute lg:left-0 lg:right-0 lg:bottom-0 lg:z-10 lg:border-b-0 lg:border-t bg-[#10243e]/95 p-5 text-white backdrop-blur sm:p-6">
+        <aside className="relative w-full max-w-xl justify-self-center lg:min-h-[520px] lg:max-w-none lg:p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="absolute inset-3 hidden translate-x-4 translate-y-4 border border-[var(--line-strong)] bg-[var(--surface-soft)] lg:block" aria-hidden="true" />
+          <div className="absolute -left-1 top-14 z-20 hidden h-28 w-1 bg-[var(--accent)] lg:block" aria-hidden="true" />
+          <div className="relative grid grid-cols-[128px_minmax(0,1fr)] items-center overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-[0_8px_24px_rgba(16,36,62,0.06)] sm:grid-cols-[168px_minmax(0,1fr)] lg:block lg:h-full lg:rounded-none lg:shadow-[0_28px_70px_rgba(16,36,62,0.16)]">
+            <div className="relative col-start-2 row-start-1 p-4 text-[var(--ink)] sm:p-5 lg:absolute lg:left-0 lg:right-0 lg:bottom-0 lg:z-10 lg:border-t lg:border-white/15 lg:bg-[#10243e]/95 lg:p-6 lg:text-white lg:backdrop-blur">
               <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.15em] text-[#ff7a68]">{copy.current}</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.15em] text-[var(--accent)] lg:text-[#ff7a68]">{copy.current}</p>
                 <p className="mt-1 text-lg font-black sm:text-xl">YouTube · Google</p>
-                <p className="mt-2 max-w-sm text-sm font-semibold leading-6 text-white/70 sm:text-base">{localize(profile.title, language)}</p>
+                <p className="mt-1.5 max-w-sm text-xs font-semibold leading-5 text-[var(--muted)] sm:text-sm lg:mt-2 lg:text-base lg:leading-6 lg:text-white/70">{localize(profile.title, language)}</p>
               </div>
             </div>
-            <ProfileImage src={profile.avatarUrl} name={localize(profile.name, language)} />
+            <div className="col-start-1 row-start-1 self-stretch lg:h-full">
+              <ProfileImage src={profile.avatarUrl} name={localize(profile.name, language)} />
+            </div>
           </div>
         </aside>
         <div className="flex min-w-0 flex-col lg:col-start-1 lg:row-start-2">

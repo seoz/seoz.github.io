@@ -196,4 +196,6 @@ Timeline **Save item** keeps the editor open and displays saving, success, or er
 
 The Home / Careers menu uses a bordered pill container, larger bold labels, 44px minimum link targets, and a solid high-contrast active-page highlight. Compact mobile spacing keeps the menu in the single-row header; keyboard focus and reduced-motion support remain available in both themes and languages.
 
-The primary menu sizes to its two links at every breakpoint instead of stretching into unused header space.
+Below the desktop breakpoint, the hero uses a compact profile card (maximum 576px wide): a 128 × 176px portrait beside the current-role text, increasing to 168 × 224px on tablets. The initials fallback uses the same dimensions. Rounded framing, smaller role typography, and tighter hero spacing bring the introduction into view sooner. Offset borders and the accent rail appear only on desktop, which retains the full portrait and role overlay.
+
+The primary menu sizes to its two links at every breakpoint instead of stretching into unused header space. Mobile portraits use the slightly larger compact-card dimensions above while preserving room for the role text.
