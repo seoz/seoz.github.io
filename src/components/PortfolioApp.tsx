@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- Vinext serves local and Firebase-hosted images directly. */
 
 import { isImagePath, isWebUrl } from "@/src/lib/publicUrls";
+import { AnalyticsConsent } from "./AnalyticsConsent";
 import { Projects } from "@/src/components/Projects";
 import { PhotoGallery } from "@/src/components/PhotoGallery";
 import { entryImages, filterTalkEntries } from "@/src/lib/talkEntries";
@@ -868,6 +869,7 @@ export function PortfolioApp({ previewContent, page = "home", portrait }: Portfo
           <div>
             <p className="text-sm font-black tracking-[0.14em]">{localize(profile.name, language)}<span className="text-[var(--accent)]">.</span></p>
             <p className="mt-2 text-xs font-semibold text-[var(--muted)]">© {new Date().getFullYear()} Daniel Juyung Seo.</p>
+            {!previewContent && !waiting && <AnalyticsConsent language={language} page={page} />}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {profile.socialLinks.map((social) => (

@@ -226,3 +226,7 @@ Mobile portraits use the slightly larger compact-card dimensions above while pre
 Use Node 22.13+ and `npm ci`. Run `npm audit` and `npm audit --omit=dev` after lockfile changes. The Firebase CLI and the legacy preview stack currently use patched glob and fflate overrides. Recheck these pins when updating the tools.
 
 Run the focus, talk-entries, press and projects tests with the local Firestore emulator before publishing new rules. Hosting sets anti-framing, MIME sniffing, referrer and permissions policies. All portfolio content and image URLs are public, including images on cards without demo links. Do not upload private information.
+
+## Public analytics
+
+Set NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID to the matching stream for production builds. The app explicitly sends a page view on each public route mount. Disable automatic page views on browser history changes in Enhanced Measurement to prevent duplicates. Check Realtime after accepting analytics on seoz.com. Standard reports can lag. No data is backfilled. Visitors can change their decision in the footer.
