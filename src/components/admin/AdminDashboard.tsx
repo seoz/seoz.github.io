@@ -1,9 +1,11 @@
 "use client";
 
+import { Visitors } from "./Visitors";
 import { entryImages, normalizeTalkItem, validEntry, validItemPhotos } from "@/src/lib/talkEntries";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
+  BarChart3,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
@@ -67,7 +69,7 @@ import { projectCategoryNames } from "@/src/lib/i18n";
 import { categoriesFor, isValidProject, projectOrderUpdates } from "@/src/lib/projects";
 import { isValidPress } from "@/src/lib/press";
 
-type AdminTab = "overview" | "profile" | "press" | "projects" | "timeline" | "sections" | "labels";
+type AdminTab = "visitors" | "overview" | "profile" | "press" | "projects" | "timeline" | "sections" | "labels";
 type AuthStatus = "loading" | "signed-out" | "authorized" | "denied";
 
 const emptyLocalized = (): LocalizedText => ({ en: "", ko: "" });
@@ -478,6 +480,7 @@ function Workspace({ user }: { user: User }) {
 
   const navigation: Array<{ id: AdminTab; label: string; icon: ReactNode }> = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard size={17} /> },
+    { id: "visitors", label: "Visitors", icon: <BarChart3 size={17} /> },
     { id: "profile", label: "Profile", icon: <UserRound size={17} /> },
     { id: "press", label: "Press", icon: <FileText size={17} /> },
     { id: "projects", label: "Portfolio", icon: <FolderKanban size={17} /> },
@@ -516,6 +519,8 @@ function Workspace({ user }: { user: User }) {
 
         <section className="min-w-0 p-5 sm:p-8 lg:p-10">
           {notice && <div className="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-2 rounded-xl bg-[var(--ink)] px-5 py-3 text-sm font-bold text-[var(--canvas)] shadow-xl" role="status">{saving ? <LoaderCircle className="animate-spin" size={16} /> : <Check size={16} />}{notice}</div>}
+
+          {activeTab === "visitors" && <Visitors user={user} />}
 
           {activeTab === "overview" && (
             <div className="mx-auto max-w-6xl">

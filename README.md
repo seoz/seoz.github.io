@@ -230,3 +230,7 @@ Run the focus, talk-entries, press and projects tests with the local Firestore e
 ## Public analytics
 
 Set NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID to the matching stream for production builds. The app explicitly sends a page view on each public route mount. Disable automatic page views on browser history changes in Enhanced Measurement to prevent duplicates. Check Realtime after accepting analytics on seoz.com. Standard reports can lag. No data is backfilled. Visitors can change their decision in the footer.
+
+## Visitor reports
+
+Open **Visitors** from the signed-in CMS and choose **Connect with Google** using the same Google account with GA4 Viewer access. Allow the read-only Analytics scope. The Google Analytics Data API is enabled on seoz-com. The dashboard uses GA4 property 552109283 and web stream 15526364649. Refresh for the last 30 minutes of stream views or select 7, 30 or 90 days for standard reports. Run `node --import tsx scripts/test-visitors.ts` for reporting tests.

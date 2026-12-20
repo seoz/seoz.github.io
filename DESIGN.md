@@ -208,3 +208,9 @@ The unlinked /seoz_admin/ static route remains publicly discoverable. Only an au
 ## Public analytics
 
 The public app defers the Google tag until opt-in on the two production hostnames. The consent prompt supports English and Korean and respects DNT and GPC. Explicit page views use canonical public paths and referrer origins. The CMS does not mount the tag.
+
+## Visitor dashboard
+
+Only the authorized CMS mounts Visitors. A separate Firebase Google reauthentication requests analytics.readonly on demand. The access token lives in a component ref. Leaving the tab cancels pending requests. Google Analytics checks report access independently. No visitor records or new permissions are added to Firestore or Storage.
+
+Dashboard queries select public page_view events and group views by date, path, session source, device and country. Users and sessions come from a whole-period query. Dates follow the GA4 property timezone. A range input gives keyboard access to daily values. The separate realtime count covers the linked web stream and can be unavailable independently of standard reports.
