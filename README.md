@@ -94,6 +94,12 @@ No Gemini integration is used. If one is added later, keep its key in Firebase S
 - `labels/{id}`: bilingual filter labels and accessible accent colors.
 - Storage path `portfolio/*`: uploaded public portfolio images.
 
+## Managing personal projects
+
+Deploy the updated Firestore rules to the named database before using the new Portfolio tab with live Firebase (`npx firebase deploy --project seoz-com --only firestore:rules`). A local Next.js server using production Firebase settings still reads and writes live data.
+
+In `/admin/`, choose **Portfolio → Add project**. Fill in both languages and choose **Save project** to publish immediately on `/portfolio/`. Lower order numbers appear first. Project links display the domain without a leading `www.` and open the full saved URL in a new tab. Use **Edit** to change a project or **Delete** to confirm removal. Uploaded images remain in Storage after removing a project because they may be reused. Careers and Timeline are independent.
+
 ## Quality checks
 
 ```bash

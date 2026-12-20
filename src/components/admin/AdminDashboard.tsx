@@ -10,6 +10,7 @@ import {
   Check,
   ExternalLink,
   FileText,
+  FolderKanban,
   GripVertical,
   ImagePlus,
   LayoutDashboard,
@@ -37,6 +38,7 @@ import {
   deleteDoc,
   doc,
   setDoc,
+  updateDoc,
   writeBatch,
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
@@ -48,6 +50,7 @@ import type {
   PortfolioSection,
   Profile,
   PressCard,
+  Project,
   TimelineHighlight,
   TimelineItem,
   TimelineLink,
@@ -55,10 +58,12 @@ import type {
 
 import { seedProfile } from "@/src/data/seed";
 import { isValidFocus } from "@/src/lib/focus";
+import { useProjects } from "@/src/hooks/useProjects";
+import { isValidProject } from "@/src/lib/projects";
 import { isValidPress } from "@/src/lib/press";
 
 const ADMIN_EMAIL = "seojuyung@gmail.com";
-type AdminTab = "overview" | "profile" | "press" | "timeline" | "sections" | "labels";
+type AdminTab = "overview" | "profile" | "press" | "projects" | "timeline" | "sections" | "labels";
 type AuthStatus = "loading" | "signed-out" | "authorized" | "denied";
 
 const emptyLocalized = (): LocalizedText => ({ en: "", ko: "" });
@@ -258,6 +263,8 @@ export function AdminDashboard() {
   const [user, setUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState("");
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const { projects, status: projectStatus } = useProjects(authStatus === "authorized");
+  const [projectDraft, setProjectDraft] = useState<Project | null>(null);
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [profileDraft, setProfileDraft] = useState<Profile>(content.profile);
@@ -347,7 +354,7 @@ export function AdminDashboard() {
   ].filter((group) => group.items.length > 0);
   const orderedLabels = [...content.labels].sort((a, b) => a.order - b.order);
 
-  const uploadImage = async (event: ChangeEvent<HTMLInputElement>, target: "profile" | "timeline" | "highlight" | "press", highlightIndex?: number) => {
+  const uploadImage = async (event: ChangeEvent<HTMLInputElement>, target: "profile" | "timeline" | "highlight" | "press" | "project", highlightIndex?: number) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) return setNotice("Choose an image file.");
@@ -362,6 +369,7 @@ export function AdminDashboard() {
       const url = await getDownloadURL(storageRef);
       if (target === "profile") setProfileDraft((draft) => ({ ...draft, avatarUrl: url }));
       else if (target === "timeline") setItemDraft((draft) => draft && draft.id === timelineId && entryImages(draft).length < 6 ? ({ ...draft, images: [...entryImages(draft), url] }) : draft);
+      else if (target === "project") setProjectDraft((draft) => draft && { ...draft, image: url });
       else if (target === "press" && highlightIndex !== undefined) setPressDraft((press) => ({ ...press, cards: press.cards.map((card, index) => index === highlightIndex ? { ...card, image: url } : card) }));
       else setItemDraft((draft) => {
         if (!draft || draft.id !== timelineId || !highlightId) return draft;
@@ -424,6 +432,7 @@ export function AdminDashboard() {
     { id: "overview", label: "Overview", icon: <LayoutDashboard size={17} /> },
     { id: "profile", label: "Profile", icon: <UserRound size={17} /> },
     { id: "press", label: "Press", icon: <FileText size={17} /> },
+    { id: "projects", label: "Portfolio", icon: <FolderKanban size={17} /> },
     { id: "timeline", label: "Timeline", icon: <FileText size={17} /> },
     { id: "sections", label: "Sections", icon: <ListFilter size={17} /> },
     { id: "labels", label: "Labels", icon: <Tag size={17} /> },
@@ -553,6 +562,91 @@ export function AdminDashboard() {
                 <AdminButton variant="secondary" disabled={pressDraft.cards.length >= 12} onClick={() => setPressDraft({ ...pressDraft, cards: [...pressDraft.cards, { id: crypto.randomUUID(), kind: "article", meta: emptyLocalized(), title: emptyLocalized(), image: "", imageAlt: emptyLocalized(), url: "" }] })}><Plus size={15} /> Add card</AdminButton>
               </fieldset>
             </form>
+          )}
+
+          {activeTab === "projects" && (
+            <div className="mx-auto max-w-5xl">
+              <div className="admin-page-heading">
+                <div>
+                  <p className="section-eyebrow">Personal projects</p>
+                  <h1>Portfolio</h1>
+                </div>
+                <Link className="admin-button secondary" href="/portfolio/" target="_blank">View portfolio <ExternalLink size={14} /></Link>
+              </div>
+              {projectStatus === "error" && <p role="alert" className="mt-6">Unable to load projects. Check the Firestore rules and reload.</p>}
+              {projectStatus === "loading" && <p role="status" className="mt-6">Loading projects…</p>}
+              {projectDraft ? (
+                <form className="mt-8" onSubmit={(event) => {
+                  event.preventDefault();
+                  if (saving || projectStatus !== "ready") return;
+                  const project = { ...projectDraft, id: projectDraft.id || crypto.randomUUID() };
+                  if (!isValidProject(project, project.id)) {
+                    setNotice("Complete both languages (up to 12,000 characters each) and check the image and HTTP(S) links.");
+                    return;
+                  }
+                  runMutation(async () => {
+                    const target = doc(db, "projects", project.id);
+                    if (projectDraft.id) await updateDoc(target, project);
+                    else await setDoc(target, project);
+                    setProjectDraft(null);
+                  }, "Project saved.");
+                }}>
+                  <fieldset disabled={saving} className="min-w-0 space-y-5 border border-[var(--line)] bg-[var(--surface)] p-5">
+                    <legend className="px-2 text-lg font-black">{projectDraft.id ? "Edit project" : "New project"}</legend>
+                    <p className="text-sm text-[var(--muted)]">Saving publishes this project. Title and description are required in both languages.</p>
+                    <LocalizedFields label="Title" value={projectDraft.title} onChange={(title) => setProjectDraft({ ...projectDraft, title })} />
+                    <LocalizedFields label="Description (Markdown)" multiline value={projectDraft.description} onChange={(description) => setProjectDraft({ ...projectDraft, description })} />
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label="Project URL (optional)">
+                        <input type="url" className="admin-input" placeholder="https://…" maxLength={2048} value={projectDraft.demoUrl} onChange={(event) => setProjectDraft({ ...projectDraft, demoUrl: event.target.value })} />
+                      </Field>
+                      <Field label="Source code URL (optional)">
+                        <input type="url" className="admin-input" placeholder="https://…" maxLength={2048} value={projectDraft.sourceUrl} onChange={(event) => setProjectDraft({ ...projectDraft, sourceUrl: event.target.value })} />
+                      </Field>
+                      <Field label="Cover image URL or local path (optional)">
+                        <input className="admin-input" maxLength={2048} value={projectDraft.image} onChange={(event) => setProjectDraft({ ...projectDraft, image: event.target.value })} />
+                      </Field>
+                      <Field label="Upload cover image" hint="Image files smaller than 5 MB">
+                        <input type="file" className="admin-input" accept="image/*" onChange={(event) => uploadImage(event, "project")} />
+                      </Field>
+                    </div>
+                    <Field label="Display order" hint="Lower numbers appear first.">
+                      <input className="admin-input" type="number" required min={0} max={10000} value={Number.isNaN(projectDraft.order) ? "" : projectDraft.order} onChange={(event) => setProjectDraft({ ...projectDraft, order: event.target.valueAsNumber })} />
+                    </Field>
+                    <div className="flex flex-wrap gap-2">
+                      <AdminButton type="submit" disabled={saving || projectStatus !== "ready"}><Save size={16} /> Save project</AdminButton>
+                      <AdminButton variant="secondary" onClick={() => setProjectDraft(null)}>Cancel</AdminButton>
+                    </div>
+                  </fieldset>
+                </form>
+              ) : projectStatus === "ready" && (
+                <div className="mt-8">
+                  <AdminButton disabled={saving} onClick={() => setProjectDraft({
+                    id: "", title: emptyLocalized(), description: emptyLocalized(), image: "", demoUrl: "", sourceUrl: "",
+                    order: Math.min(10000, (projects.at(-1)?.order ?? 0) + 1),
+                  })}><Plus size={16} /> Add project</AdminButton>
+                  {projects.length === 0 && <p className="mt-6">No projects yet. Add your first project to publish it here.</p>}
+                  <ol className="mt-6 divide-y divide-[var(--line)]">
+                    {projects.map((project) => (
+                      <li key={project.id} className="flex flex-wrap items-center justify-between gap-4 py-5">
+                        <div className="min-w-0 [overflow-wrap:anywhere]">
+                          <h2 className="font-black">{project.order} · {project.title.en}</h2>
+                          <p lang="ko" className="text-sm text-[var(--muted)]">{project.title.ko}</p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <AdminButton variant="secondary" disabled={saving} onClick={() => setProjectDraft(project)}><Pencil size={15} /> Edit</AdminButton>
+                          <AdminButton variant="danger" disabled={saving} onClick={() => {
+                            if (window.confirm(`Delete “${project.title.en}” from the portfolio? This cannot be undone.`)) {
+                              runMutation(() => deleteDoc(doc(db, "projects", project.id)), "Project deleted.");
+                            }
+                          }}><Trash2 size={15} /> Delete</AdminButton>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
           )}
 
           {activeTab === "timeline" && (
