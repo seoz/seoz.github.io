@@ -15,7 +15,6 @@ import {
   ChevronDown,
   ExternalLink,
   Github,
-  Languages,
   Linkedin,
   Moon,
   Newspaper,
@@ -877,7 +876,6 @@ export function PortfolioApp({ previewContent, page = "home", portrait }: Portfo
                 {social.label}
               </a>
             ))}
-            <Link className="social-link" href="/admin"><Languages size={16} /> {copy.admin}</Link>
           </div>
         </div>
       </footer>

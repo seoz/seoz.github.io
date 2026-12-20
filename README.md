@@ -26,7 +26,7 @@ Items with missing section metadata remain visible in a bilingual fallback group
 
 ## Using the private CMS
 
-1. Open `/admin`.
+1. Open `/seoz_admin`.
 2. Choose **Continue with Google**.
 3. Sign in as `seojuyung@gmail.com`.
 4. In **Profile → Current focus**, edit the bilingual label, add or remove focus items, then select **Save profile**. Use **Press** to edit the section heading, description, source/year labels, card titles, image descriptions, destination links, images (URL or upload), and card order. Add or remove cards, then select **Save press**. Both English and Korean text are required. Use the other tabs to update the profile, add and reorder timeline items, manage sections, upload images, and edit filter labels. The timeline editor begins with Section, Date / period, Organization / event, Role, and Team (the stored title), keeping English and Korean fields paired. Timeline records can optionally replace one long description with compact detailed lines; every line supports bilingual copy, a short note, one image, and multiple links.
@@ -102,7 +102,7 @@ No Gemini integration is used. If one is added later, keep its key in Firebase S
 
 Deploy the updated Firestore rules to the named database before using the new Portfolio tab with live Firebase (`npx firebase deploy --project seoz-com --only firestore:rules`). A local Next.js server using production Firebase settings still reads and writes live data.
 
-In `/admin/`, choose **Portfolio → Add project**. Fill in both languages and choose **Save project** to publish immediately on `/portfolio/`. Lower order numbers appear first. Project links display the domain without a leading `www.` and open the full saved URL in a new tab. Use **Edit** to change a project or **Delete** to confirm removal. Uploaded images remain in Storage after removing a project because they may be reused. Careers and Timeline are independent.
+In `/seoz_admin/`, choose **Portfolio → Add project**. Fill in both languages and choose **Save project** to publish immediately on `/portfolio/`. Lower order numbers appear first. Project links display the domain without a leading `www.` and open the full saved URL in a new tab. Use **Edit** to change a project or **Delete** to confirm removal. Uploaded images remain in Storage after removing a project because they may be reused. Careers and Timeline are independent.
 
 Select multiple categories in **Portfolio → Edit** and save. The public filters show only populated categories with counts. Clearing all checkboxes explicitly marks a project as uncategorized. Existing projects start with suggested categories until edited.
 
@@ -135,7 +135,7 @@ npm run deploy:hosting
 
 `deploy:hosting` runs lint, builds, then deploys only Hosting. `npm start` serves the exported files with the Firebase Hosting emulator. Deploy backend rules separately with `npm run firebase:deploy`. Do not run `npm run seed` during deployments: it overwrites matching seeded records.
 
-Before DNS cutover, verify https://seoz-com.web.app and `/admin/`, both languages, images, Google sign-in, Firestore content, image uploads, unauthorized write denial, and the bundled content fallback. Add production hostnames to Firebase Authentication's authorized domains.
+Before DNS cutover, verify https://seoz-com.web.app and `/seoz_admin/`, both languages, images, Google sign-in, Firestore content, image uploads, unauthorized write denial, and the bundled content fallback. Add production hostnames to Firebase Authentication's authorized domains.
 
 ### Domain migration and HTTPS
 
@@ -145,7 +145,7 @@ If moving DNS to Gabia, first copy the full existing zone with the old website d
 
 In Firebase Hosting, connect `seoz.com` using Advanced Setup, complete the ownership and certificate challenges, and wait for certificate readiness before changing web traffic records. Follow the current console's exact DNS values; challenge tokens can change. Keep the ownership TXT record for renewal. Connect `www.seoz.com` separately and redirect it to `seoz.com`. Firebase manages HTTPS certificates.
 
-Verify HTTP-to-HTTPS behavior, both hostnames, direct `/admin/` navigation, sign-in, HTTPS-only assets, old URLs, and email after cutover. Keep Cafe24 and old DNS values available for rollback during propagation. Use Firebase Hosting release history to roll back application releases. Cancel old hosting only after checking its remaining DNS, mail, and file dependencies.
+Verify HTTP-to-HTTPS behavior, both hostnames, direct `/seoz_admin/` navigation, sign-in, HTTPS-only assets, old URLs, and email after cutover. Keep Cafe24 and old DNS values available for rollback during propagation. Use Firebase Hosting release history to roll back application releases. Cancel old hosting only after checking its remaining DNS, mail, and file dependencies.
 
 ## Press validation
 

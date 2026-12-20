@@ -115,7 +115,7 @@ The public view is a direct toggle from the CMS. Firestore snapshots make saved 
 
 ## 10. Deployment and operations
 
-The production build exports `/` and `/admin/` to `out/`; Firebase Hosting serves each exported route without a catch-all SPA rewrite. Hashed Next.js assets use immutable caching. Public Firebase environment values are embedded at build time and must be supplied in the GitHub build environment or ignored local `.env.local`. A configuration change requires a rebuild. No application server is required: Authentication, Firestore snapshots, and Storage uploads run through the browser SDK.
+The production build exports `/` and `/seoz_admin/` to `out/`; Firebase Hosting serves each exported route without a catch-all SPA rewrite. Hashed Next.js assets use immutable caching. Public Firebase environment values are embedded at build time and must be supplied in the GitHub build environment or ignored local `.env.local`. A configuration change requires a rebuild. No application server is required: Authentication, Firestore snapshots, and Storage uploads run through the browser SDK.
 
 The default Firebase project is `seoz-com`, with named Firestore database `seozcom`. Firebase rules are versioned beside source and deployed separately because they are the authorization boundary. Seed imports are deliberate operations that overwrite matching document IDs, never part of automatic deployment. GitHub remains the source repository; Gabia remains the registrar. Custom-domain DNS must be edited at the authoritative DNS provider. Firebase Hosting manages TLS certificates for each connected hostname. See README for the deployment and cutover runbook.
 
