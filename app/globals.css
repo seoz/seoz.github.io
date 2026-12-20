@@ -542,7 +542,7 @@ select:focus-visible {
 
 @media (max-width: 767px) {
   .site-header .nav-link {
-    flex-shrink: 0;
+    flex: 1 0 auto;
     padding: 0.5rem 0.55rem;
     font-size: 0.8125rem;
   }

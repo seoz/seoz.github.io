@@ -5,7 +5,7 @@ A bilingual personal portfolio for Daniel Juyung Seo, with an English/Korean pub
 ## What visitors can do
 
 - Switch between English and Korean. The choice is reflected in `?lang=en` or `?lang=ko` and remembered on the device.
-- Navigate between **Home** (`/`) and **Careers** (`/careers/`) using the shared sticky header. The active page is marked, and links preserve the selected language. Home contains the profile, statistics, Press, mentoring, and contact content; Careers contains the full career journey archive.
+- Navigate among **Home** (`/`), **Careers** (`/careers/`), and **Portfolio** (`/portfolio/`) using the shared sticky header. The active page is marked, and links preserve the selected language. Home contains the profile, statistics, Press, mentoring, and contact content; Careers contains the full career journey archive.
 - Explore a compact bilingual Press section with selected articles, book features, video interviews, and Daniel's LinkedIn profile.
 - See career statistics that calculate Google tenure from the March 2015 start date, with six years at Samsung and more than six years at startups grouped as supporting experience.
 - Learn about Daniel's donation-based mentoring and open his direct Donation Mentoring profile.
@@ -99,15 +99,15 @@ No Gemini integration is used. If one is added later, keep its key in Firebase S
 ```bash
 npm run lint
 npm run build
+node --import tsx scripts/test-projects.ts
+npx firebase emulators:exec --only firestore --project demo-portfolio 'node --import tsx scripts/test-projects.ts --emulator'
 ```
 
 Security and architecture decisions are documented in [DESIGN.md](./DESIGN.md).
 
 ## Firebase Hosting deployment
 
-node --import tsx scripts/test-projects.ts
-npx firebase emulators:exec --only firestore --project demo-portfolio 'node --import tsx scripts/test-projects.ts --emulator'
-Production uses a standard Next.js static export, served by Firebase Hosting. `npm run build` creates `out/` with separate Home, Careers, and admin routes. The historical Vite/Vinext/Sites files are retained for reference and are not used by the production scripts. Tailwind runs through `postcss.config.mjs`.
+Production uses a standard Next.js static export, served by Firebase Hosting. `npm run build` creates `out/` with separate Home, Careers, Portfolio, and admin routes. The historical Vite/Vinext/Sites files are retained for reference and are not used by the production scripts. Tailwind runs through `postcss.config.mjs`.
 
 The default project in `.firebaserc` is `seoz-com`; Firestore uses the named database `seozcom`. Set all required `NEXT_PUBLIC_FIREBASE_*` values before building, and set `NEXT_PUBLIC_SITE_URL=https://seoz.com`. These public values are embedded in the browser build; changing them requires a rebuild. Never commit `.env.local` or credential JSON.
 
@@ -197,8 +197,8 @@ Supporting English employer tenures align to the right with a compact gap betwee
 
 Timeline **Save item** keeps the editor open and displays saving, success, or error feedback in its footer. **Close** dismisses the editor. New items retain their generated document ID for subsequent saves, and saved yearly entry IDs are retained so later deletions remove the correct child records. Edits made while a save is pending stay in the draft. No schema or security-rule changes are required.
 
-The Home / Careers menu uses a bordered pill container, larger bold labels, 44px minimum link targets, and a solid high-contrast active-page highlight. Compact mobile spacing keeps the menu in the single-row header; keyboard focus and reduced-motion support remain available in both themes and languages.
+The Home / Careers / Portfolio menu uses a bordered pill container, larger bold labels, 44px minimum link targets, and a solid high-contrast active-page highlight. Below 768px the menu occupies a full second row, and keyboard focus and reduced-motion support remain available in both themes and languages.
 
 Below the desktop breakpoint, the hero uses a compact profile card (maximum 576px wide): a 128 × 176px portrait beside the current-role text, increasing to 168 × 224px on tablets. The initials fallback uses the same dimensions. Rounded framing, smaller role typography, and tighter hero spacing bring the introduction into view sooner. Offset borders and the accent rail appear only on desktop, which retains the full portrait and role overlay.
 
-The primary menu sizes to its two links at every breakpoint instead of stretching into unused header space. Mobile portraits use the slightly larger compact-card dimensions above while preserving room for the role text.
+Mobile portraits use the slightly larger compact-card dimensions above while preserving room for the role text.

@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Vinext serves local and Firebase-hosted images directly. */
 
+import { Projects } from "@/src/components/Projects";
 import { PhotoGallery } from "@/src/components/PhotoGallery";
 import { entryImages, filterTalkEntries } from "@/src/lib/talkEntries";
 import { useEffect, useMemo, useState } from "react";
@@ -31,7 +32,7 @@ import type { Language, PortfolioContent, TimelineItem } from "@/src/types/conte
 
 type PortfolioAppProps = {
   previewContent?: PortfolioContent;
-  page?: "home" | "careers";
+  page?: "home" | "careers" | "portfolio";
 };
 
 
@@ -423,14 +424,15 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--canvas)] text-[var(--ink)]">
       <header className="site-header sticky top-0 z-50 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--canvas)_88%,transparent)] backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-[1480px] items-center justify-between gap-2 px-3 sm:px-5 md:h-[72px] md:px-8 lg:px-12">
-          <Link className="min-w-0 max-w-[32%] truncate text-sm font-black tracking-[0.04em] md:max-w-none md:text-xl md:tracking-[0.12em]" href={`/?lang=${language}`}>
+        <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center justify-between gap-2 px-3 py-2 md:flex-nowrap md:py-0 sm:px-5 md:h-[72px] md:px-8 lg:px-12">
+          <Link className="min-w-0 max-w-[50%] truncate text-sm font-black tracking-[0.04em] md:max-w-none md:text-xl md:tracking-[0.12em]" href={`/?lang=${language}`}>
             {localize(profile.name, language)}<span className="text-[var(--accent)]">.</span>
           </Link>
 
-          <nav className="primary-navigation flex min-w-0 shrink-0 items-center justify-start gap-0 overflow-x-auto whitespace-nowrap md:flex-none md:justify-center md:gap-1" aria-label="Primary navigation">
+          <nav className="primary-navigation order-last flex w-full min-w-0 md:order-none md:w-auto shrink-0 items-center justify-start gap-0 overflow-x-auto whitespace-nowrap md:flex-none md:justify-center md:gap-1" aria-label={copy.navigation}>
             <Link className="nav-link" href={`/?lang=${language}`} aria-current={page === "home" ? "page" : undefined}>{copy.navHome}</Link>
             <Link className="nav-link" href={`/careers/?lang=${language}`} aria-current={page === "careers" ? "page" : undefined}>{copy.navCareers}</Link>
+            <Link className="nav-link" href={`/portfolio/?lang=${language}`} aria-current={page === "portfolio" ? "page" : undefined}>{copy.navPortfolio}</Link>
           </nav>
 
           <div className="flex shrink-0 items-center gap-1 md:gap-2">
@@ -621,6 +623,8 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
       </section>
 
       </>}
+
+      {page === "portfolio" && <Projects language={language} />}
 
       {page === "careers" && <section id="work" className="scroll-mt-24 bg-[var(--canvas)] px-5 pb-16 pt-8 sm:px-8 lg:px-12 lg:pb-20 lg:pt-12">
         <div className="mx-auto max-w-[1384px]">
