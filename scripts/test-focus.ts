@@ -41,6 +41,11 @@ if (process.argv.includes("--emulator")) {
     const response = await write({ ...seedProfile, focus: value }, admin);
     assert.equal(response.ok, expected, `${name}: ${response.status} ${await response.text()}`);
   }
+  const links = Array(12).fill(seedProfile.socialLinks[0]);
+  const maximum = await write({ ...seedProfile, focus: { ...focus, items: Array(6).fill(focus.items[0]) }, socialLinks: links }, admin);
+  assert.ok(maximum.ok, await maximum.text());
+  assert.equal((await write({ ...seedProfile, socialLinks: [...links.slice(1), { ...links[0], url: "data:text/plain,test" }] }, admin)).status, 403);
+  assert.equal((await write({ ...seedProfile, avatarUrl: "//example.org/image" }, admin)).status, 403);
   const legacy = { ...seedProfile }; delete legacy.focus;
   assert.equal((await write(legacy, admin)).ok, true, "legacy profile accepted");
   for (const auth of [undefined, token("other@example.com"), token("seojuyung@gmail.com", false), token("seojuyung@gmail.com", true, "password")]) {

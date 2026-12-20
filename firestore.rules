@@ -60,8 +60,8 @@ service cloud.firestore {
     }
 
     function validFocusText(text) {
-      return validLocalized(text) && text.en.size() > 0 && text.ko.size() > 0
-        && text.en.size() <= 120 && text.ko.size() <= 120;
+      return text.keys().hasOnly(['en', 'ko'])
+        && text.en.matches('[\\s\\S]{1,120}') && text.ko.matches('[\\s\\S]{1,120}');
     }
 
     function validFocus(focus) {
@@ -74,6 +74,23 @@ service cloud.firestore {
         && (focus.items.size() <= 4 || validFocusText(focus.items[4]))
         && (focus.items.size() <= 5 || validFocusText(focus.items[5]))
         ;
+    }
+
+    function validPublicLinks(links) {
+      let count = links.size();
+      return links is list && count <= 12
+        && (count <= 0 || validPressUrl(links[0].url))
+        && (count <= 1 || validPressUrl(links[1].url))
+        && (count <= 2 || validPressUrl(links[2].url))
+        && (count <= 3 || validPressUrl(links[3].url))
+        && (count <= 4 || validPressUrl(links[4].url))
+        && (count <= 5 || validPressUrl(links[5].url))
+        && (count <= 6 || validPressUrl(links[6].url))
+        && (count <= 7 || validPressUrl(links[7].url))
+        && (count <= 8 || validPressUrl(links[8].url))
+        && (count <= 9 || validPressUrl(links[9].url))
+        && (count <= 10 || validPressUrl(links[10].url))
+        && (count <= 11 || validPressUrl(links[11].url));
     }
 
     function validProfile(data) {
@@ -90,10 +107,8 @@ service cloud.firestore {
         && validLocalized(data.location)
         && data.contactEmail is string
         && data.contactEmail.size() <= 320
-        && data.avatarUrl is string
-        && data.avatarUrl.size() <= 2048
-        && data.socialLinks is list
-        && data.socialLinks.size() <= 12
+        && validEntryImage(data.avatarUrl)
+        && validPublicLinks(data.socialLinks)
         && data.updatedAt is string;
     }
 
@@ -144,8 +159,7 @@ service cloud.firestore {
         && validLocalized(data.description)
         && data.period is string
         && data.period.size() <= 120
-        && data.links is list
-        && data.links.size() <= 12
+        && validPublicLinks(data.links)
         && (!('highlights' in data)
           || (data.highlights is list && data.highlights.size() <= 40))
         && (!('entryIds' in data) || (data.entryIds is list && data.entryIds.size() <= 40
@@ -154,8 +168,7 @@ service cloud.firestore {
         && data.tags.size() <= 12
         && data.section is string
         && data.section.size() <= 80
-        && data.imageUrl is string
-        && data.imageUrl.size() <= 2048
+        && validEntryImage(data.imageUrl)
         && (!('images' in data) || (data.images is list && data.images.size() <= 6
           && (data.images.size() <= 0 || (data.images[0] != '' && validEntryImage(data.images[0])))
           && (data.images.size() <= 1 || (data.images[1] != '' && validEntryImage(data.images[1])))

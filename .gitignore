@@ -45,3 +45,11 @@ firestore-debug.log*
 ui-debug.log*
 *.tsbuildinfo
 gha-creds-*.json
+
+# Private service credentials
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+client_secret*.json
+*.p12
+*.key

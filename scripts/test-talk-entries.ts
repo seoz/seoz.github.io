@@ -75,6 +75,10 @@ if (process.argv.includes("--emulator")) {
   assert.equal((await writeEntry(entry, token("other@example.com"))).status, 403);
   assert.equal((await writeEntry(entry, token("seojuyung@gmail.com", false))).status, 403);
   assert.equal((await writeEntry(entry, admin, "wrong-id")).status, 403);
+  const link = { id: "test", label: { en: "Talk", ko: "발표" }, url: "https://example.org" };
+  assert.ok((await write({ ...empty, links: Array(12).fill(link) }, admin)).ok);
+  assert.equal((await write({ ...empty, links: [{ ...link, url: "data:text/plain,test" }] }, admin)).status, 403);
+  assert.equal((await write({ ...empty, imageUrl: "//example.org/image" }, admin)).status, 403);
   const response = await write({ ...year, highlights: [], entryIds: [`${year.id}--${entry.id}`] }, admin);
   assert.ok(response.ok, await response.text());
   assert.equal((await write(empty, admin)).ok, true);

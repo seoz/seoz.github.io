@@ -198,3 +198,7 @@ The Home / Careers / Portfolio menu uses a bordered pill container, larger bold 
 Below the desktop breakpoint, the hero uses a compact profile card (maximum 576px wide): a 128 × 176px portrait beside the current-role text, increasing to 168 × 224px on tablets. The initials fallback uses the same dimensions. Rounded framing, smaller role typography, and tighter hero spacing bring the introduction into view sooner. Offset borders and the accent rail appear only on desktop, which retains the full portrait and role overlay.
 
 Mobile portraits use the slightly larger compact-card dimensions above while preserving room for the role text.
+
+## Public data and session checks
+
+The admin UI checks the active ID token on sign-in and refresh, requiring the same email, verification and Google provider as the backend. A changed user or failed token check cannot inherit access. Firestore validates profile and timeline image locations and each top-level outbound link URL. The renderer also filters legacy values. The hosting policy disallows embedded objects and framing, limits base and form destinations to this origin and leaves Firebase popup authentication available. These controls do not replace Firestore or Storage authorization.

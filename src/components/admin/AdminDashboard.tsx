@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import {
   GoogleAuthProvider,
-  onAuthStateChanged,
+  onIdTokenChanged,
   signInWithPopup,
   signOut,
   type User,
@@ -57,6 +57,7 @@ import type {
 } from "@/src/types/content";
 
 import { seedProfile } from "@/src/data/seed";
+import { isImagePath, isWebUrl } from "@/src/lib/publicUrls";
 import { isValidFocus } from "@/src/lib/focus";
 import { useProjects } from "@/src/hooks/useProjects";
 import { ProjectList } from "./ProjectList";
@@ -291,21 +292,36 @@ export function AdminDashboard() {
   useEffect(() => {
     if (!firebaseEnvironment.configured) return;
     const { auth } = getFirebaseServices();
-    return onAuthStateChanged(auth, async (nextUser) => {
+    let revision = 0;
+    let verifiedUid: string | undefined;
+    const unsubscribe = onIdTokenChanged(auth, async (nextUser) => {
+      const check = ++revision;
       if (!nextUser) {
+        verifiedUid = undefined;
         setUser(null);
         setAuthStatus("signed-out");
         return;
       }
-      const usesGoogle = nextUser.providerData.some((provider) => provider.providerId === "google.com");
-      if (nextUser.email?.toLowerCase() !== ADMIN_EMAIL || !nextUser.emailVerified || !usesGoogle) {
+      if (nextUser.uid !== verifiedUid) {
+        setUser(null);
+        setAuthStatus("loading");
+      }
+      const token = await nextUser.getIdTokenResult().catch(() => null);
+      if (check !== revision || auth.currentUser !== nextUser) return;
+      if (token?.claims.email !== ADMIN_EMAIL || token.claims.email_verified !== true || token.signInProvider !== "google.com") {
+        setUser(null);
         setAuthStatus("denied");
         await signOut(auth);
         return;
       }
+      verifiedUid = nextUser.uid;
       setUser(nextUser);
       setAuthStatus("authorized");
     });
+    return () => {
+      revision++;
+      unsubscribe();
+    };
   }, []);
 
   const signIn = async () => {
@@ -422,7 +438,8 @@ export function AdminDashboard() {
   const saveTimeline = () => {
     if (!itemDraft || !itemDraft.title.en.trim() || !itemDraft.title.ko.trim()) return setNotice("English and Korean titles are required.");
     if ((itemDraft.highlights ?? []).length > 40 || (itemDraft.highlights ?? []).some((highlight) => !validEntry(highlight))) return setNotice("Check each item: bilingual titles, up to 12 labels and 3 links, and up to 6 valid HTTP(S) or local photo URLs are required.");
-    if (!validItemPhotos(itemDraft)) return setNotice("Add up to 6 valid HTTP(S) or local item photo URLs.");
+    if (itemDraft.links.some((link) => !isWebUrl(link.url))) return setNotice("Use HTTP(S) links.");
+    if (!validItemPhotos(itemDraft) || (itemDraft.imageUrl && !isImagePath(itemDraft.imageUrl))) return setNotice("Add up to 6 valid HTTP(S) or local item photo URLs.");
     const id = itemDraft.id || crypto.randomUUID();
     const next = { ...itemDraft, id, updatedAt: new Date().toISOString() };
     setItemDraft((current) => current ? { ...current, id } : current);
@@ -504,7 +521,7 @@ export function AdminDashboard() {
 
           {activeTab === "profile" && (
             <div className="mx-auto max-w-5xl">
-              <div className="admin-page-heading"><div><p className="section-eyebrow">Identity</p><h1>Profile</h1></div><AdminButton disabled={saving} onClick={() => { if (!isValidFocus(focusDraft)) return setNotice("Focus needs English and Korean text, up to 120 characters per field and up to 6 items."); runMutation(() => setDoc(doc(db, "profile", "main"), { ...profileDraft, id: "main", updatedAt: new Date().toISOString() }), "Profile saved."); }}><Save size={15} /> Save profile</AdminButton></div>
+              <div className="admin-page-heading"><div><p className="section-eyebrow">Identity</p><h1>Profile</h1></div><AdminButton disabled={saving} onClick={() => { if ((profileDraft.avatarUrl && !isImagePath(profileDraft.avatarUrl)) || profileDraft.socialLinks.some((link) => !isWebUrl(link.url))) return setNotice("Check the portrait path and use HTTP(S) social links."); if (!isValidFocus(focusDraft)) return setNotice("Focus needs English and Korean text, up to 120 characters per field and up to 6 items."); runMutation(() => setDoc(doc(db, "profile", "main"), { ...profileDraft, id: "main", updatedAt: new Date().toISOString() }), "Profile saved."); }}><Save size={15} /> Save profile</AdminButton></div>
               <div className="mt-8 space-y-6 border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-7">
                 <LocalizedFields label="Name" value={profileDraft.name} onChange={(name) => setProfileDraft({ ...profileDraft, name })} />
                 <LocalizedFields label="Title" value={profileDraft.title} onChange={(title) => setProfileDraft({ ...profileDraft, title })} />

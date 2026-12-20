@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Vinext serves local and Firebase-hosted images directly. */
 
+import { isImagePath, isWebUrl } from "@/src/lib/publicUrls";
 import { Projects } from "@/src/components/Projects";
 import { PhotoGallery } from "@/src/components/PhotoGallery";
 import { entryImages, filterTalkEntries } from "@/src/lib/talkEntries";
@@ -49,7 +50,7 @@ const archiveSectionAccents: Record<string, string> = {
 function ProfileImage({ src, name }: { src: string; name: string }) {
   const [failed, setFailed] = useState(false);
 
-  if (!src || failed) {
+  if (!isImagePath(src) || failed) {
     return (
       <div className="flex h-44 items-center justify-center bg-[var(--surface-soft)] text-4xl font-black text-[var(--ink)] sm:h-56 lg:h-full lg:min-h-[496px] lg:text-6xl">
         {name
@@ -222,7 +223,7 @@ function TimelineCard({
                             <a
                               key={link.id}
                               className="inline-flex items-center gap-1 text-xs font-black text-[var(--ink)] underline decoration-[var(--accent)] decoration-2 underline-offset-4 transition hover:text-[var(--accent)]"
-                              href={link.url}
+                              href={isWebUrl(link.url) ? link.url : undefined}
                               target="_blank"
                               rel="noreferrer"
                             >
@@ -248,7 +249,7 @@ function TimelineCard({
                 <a
                   key={link.id}
                   className="inline-flex items-center gap-1.5 text-sm font-black text-[var(--ink)] underline decoration-[var(--accent)] decoration-2 underline-offset-4 transition hover:text-[var(--accent)]"
-                  href={link.url}
+                  href={isWebUrl(link.url) ? link.url : undefined}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -825,7 +826,7 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {profile.socialLinks.map((social) => (
-              <a key={social.id} className="social-link" href={social.url} target="_blank" rel="noreferrer">
+              <a key={social.id} className="social-link" href={isWebUrl(social.url) ? social.url : undefined} target="_blank" rel="noreferrer">
                 {social.id === "linkedin" ? <Linkedin size={16} /> : social.id === "github" ? <Github size={16} /> : <ExternalLink size={16} />}
                 {social.label}
               </a>

@@ -214,3 +214,9 @@ The Home / Careers / Portfolio menu uses a bordered pill container, larger bold 
 Below the desktop breakpoint, the hero uses a compact profile card (maximum 576px wide): a 128 × 176px portrait beside the current-role text, increasing to 168 × 224px on tablets. The initials fallback uses the same dimensions. Rounded framing, smaller role typography, and tighter hero spacing bring the introduction into view sooner. Offset borders and the accent rail appear only on desktop, which retains the full portrait and role overlay.
 
 Mobile portraits use the slightly larger compact-card dimensions above while preserving room for the role text.
+
+## Security checks
+
+Use Node 22.13+ and `npm ci`. Run `npm audit` and `npm audit --omit=dev` after lockfile changes. The Firebase CLI and the legacy preview stack currently use patched glob and fflate overrides. Recheck these pins when updating the tools.
+
+Run the focus, talk-entries, press and projects tests with the local Firestore emulator before publishing new rules. Hosting sets anti-framing, MIME sniffing, referrer and permissions policies. All portfolio content and image URLs are public, including images on cards without demo links. Do not upload private information.

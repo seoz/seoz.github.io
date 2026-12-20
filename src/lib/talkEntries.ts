@@ -1,3 +1,4 @@
+import { isImagePath } from "./publicUrls";
 import type { TimelineHighlight, TimelineItem } from "@/src/types/content";
 
 /** Legacy Markdown digests become editable entries without a database migration. */
@@ -20,16 +21,16 @@ export function normalizeTalkItem(item: TimelineItem): TimelineItem {
 }
 
 export function entryImages(entry: Pick<TimelineHighlight, "images" | "imageUrl">): string[] {
-  return entry.images ?? (entry.imageUrl ? [entry.imageUrl] : []);
+  return (entry.images ?? (entry.imageUrl ? [entry.imageUrl] : [])).filter(isImagePath);
 }
 
 export function validEntry(entry: TimelineHighlight): boolean {
-  const safeImage = (url: string) => url.length <= 2048 && /^(https?:\/\/[^\s]+|\/[a-zA-Z0-9_][a-zA-Z0-9_./-]*)$/.test(url);
+
   return /^[a-zA-Z0-9_-]{1,160}$/.test(entry.id) && !!entry.title.en.trim() && !!entry.title.ko.trim()
     && entry.title.en.length <= 12000 && entry.title.ko.length <= 12000
     && entry.description.en.length <= 12000 && entry.description.ko.length <= 12000
     && (entry.tags ?? []).length <= 12 && (entry.tags ?? []).every((tag) => /^[a-zA-Z0-9_-]{1,80}$/.test(tag))
-    && entryImages(entry).length <= 6 && entryImages(entry).every(safeImage)
+    && validItemPhotos(entry)
     && entry.links.length <= 3 && entry.links.every((link) => /^https?:\/\/[^\s]+$/.test(link.url) && link.url.length <= 2048);
 }
 
@@ -51,6 +52,6 @@ export function filterTalkEntries(item: TimelineItem, tag: string, query: string
 }
 
 export function validItemPhotos(item: Pick<TimelineItem, "images" | "imageUrl">): boolean {
-  const photos = entryImages(item);
-  return photos.length <= 6 && photos.every((url) => url.length <= 2048 && /^(https?:\/\/[^\s]+|\/[a-zA-Z0-9_][a-zA-Z0-9_./-]*)$/.test(url));
+  const photos = item.images ?? [];
+  return (!item.imageUrl || isImagePath(item.imageUrl)) && photos.length <= 6 && photos.every(isImagePath);
 }
