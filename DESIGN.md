@@ -18,7 +18,9 @@ Admin browser ──> Google OAuth (Firebase Auth)
              └──> Storage uploads ──> rules repeat identity + file checks
 ```
 
-The public Home (`/`), Careers (`/careers/`), and Portfolio (`/portfolio/`) pages render immediately from realistic local seed data. When Firebase is configured, live snapshots from the named `seozcom` Firestore database replace each content collection independently. A failed remote read keeps the last usable data instead of blanking the page.
+Static exports include the seed for script-free visitors. A head script sets the theme and guards against displaying provisional content. If hydration never starts, the guard expires after 6.5 seconds. Home waits for language selection and the first profile, Press, speaking timeline and talk-entry snapshots. Initial reads publish together, with a 4.5 second deadline and per-source fallback. Later edits remain live. Careers skips Press and Portfolio only subscribes to profile and projects. The admin dashboard retains all sources.
+
+The portrait preparation script requests only the public avatar URL, restricts downloads to the configured Firebase Storage origin, bucket and portfolio prefix, rejects redirects, bounds image size and creates WebP files. The page preloads the local derivative and checks the live path before reuse. Public routes request Firestore without explicitly starting admin authentication or uploads.
 
 ## 3. Data model
 

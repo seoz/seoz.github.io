@@ -53,3 +53,8 @@ gha-creds-*.json
 client_secret*.json
 *.p12
 *.key
+
+# Generated portrait derivatives and public URL lookup
+/.portrait.json
+/public/portrait-seed.webp
+/public/portrait-live.webp

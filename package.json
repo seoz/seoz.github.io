@@ -6,7 +6,9 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "predev": "node --env-file-if-exists=.env.local scripts/prepare-portrait.mjs",
     "dev": "next dev",
+    "prebuild": "node --env-file-if-exists=.env.local scripts/prepare-portrait.mjs",
     "build": "next build",
     "start": "firebase emulators:start --only hosting",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern out",

@@ -2,106 +2,92 @@
 
 import { resolveTalkEntries, type SavedTalkEntry } from "@/src/lib/talkEntries";
 import { useEffect, useState } from "react";
-import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
+import { collection, doc, onSnapshot, orderBy, query, where, type Unsubscribe } from "firebase/firestore";
 import { resolvePressContent } from "@/src/lib/press";
 import { seedContent } from "@/src/data/seed";
-import { firebaseEnvironment, getFirebaseServices } from "@/src/lib/firebase";
+import { firebaseEnvironment, getPublicDatabase } from "@/src/lib/firebase";
 import type { PortfolioContent, PortfolioLabel, PortfolioSection, Profile, TimelineItem } from "@/src/types/content";
 
-export function usePortfolioContent(): {
-  content: PortfolioContent;
-  loading: boolean;
-  source: "firebase" | "seed";
-} {
-  const [content, setContent] = useState<PortfolioContent>(seedContent);
-  const [loading, setLoading] = useState(firebaseEnvironment.configured);
-  const [source, setSource] = useState<"firebase" | "seed">("seed");
+type Page = "home" | "careers" | "portfolio" | "admin";
+
+export function usePortfolioContent(page: Page = "admin") {
+  const [state, setState] = useState<{
+    content: PortfolioContent;
+    loading: boolean;
+    source: "firebase" | "seed";
+  }>({ content: seedContent, loading: firebaseEnvironment.configured, source: "seed" });
 
   useEffect(() => {
     if (!firebaseEnvironment.configured) return;
-
-    const { db } = getFirebaseServices();
-    let press = seedContent.press;
-    let profile = seedContent.profile;
-    let timeline = seedContent.timeline;
+    const db = getPublicDatabase();
+    const content = { ...seedContent };
     let entries: SavedTalkEntry[] = [];
-    let entriesReady = false;
-    let sections = seedContent.sections;
-    let labels = seedContent.labels;
-    let hasReceivedData = false;
+    const pending = new Set<string>();
+    const listeners: Unsubscribe[] = [];
+    let received = false;
+    let stopped = false;
 
+    // Keep the first coherent snapshot together. A failed collection retains its seed.
     const publish = () => {
-      if (!entriesReady && timeline.some((item) => item.entryIds !== undefined)) return;
-      hasReceivedData = true;
-      setContent({ profile, press, timeline: timeline.map((item) => resolveTalkEntries(item, entries)), sections, labels });
-      setSource("firebase");
-      setLoading(false);
+      if (stopped || pending.size) return;
+      clearTimeout(timeout);
+      const timeline = content.timeline.map((item) => resolveTalkEntries(item, entries));
+      setState({ content: { ...content, timeline }, loading: false, source: received ? "firebase" : "seed" });
     };
+    const timeout = window.setTimeout(() => {
+      pending.clear();
+      publish();
+    }, 4500);
 
-    const handleError = () => {
-      if (!hasReceivedData) {
-        setContent(seedContent);
-        setSource("seed");
-        setLoading(false);
-      }
-    };
-
-    const unsubscribers = [
-      onSnapshot(collection(db, "talkEntries"), (snapshot) => {
-        entriesReady = true;
-        entries = snapshot.docs.map((item) => item.data() as SavedTalkEntry);
+    function watch(key: string, subscribe: (done: (ok: boolean) => void) => Unsubscribe) {
+      pending.add(key);
+      listeners.push(subscribe((ok) => {
+        received ||= ok;
+        pending.delete(key);
         publish();
-      }, handleError),
-      onSnapshot(
-        collection(db, "press"),
-        (snapshot) => {
-          press = resolvePressContent(snapshot.docs.map((item) => ({ id: item.id, data: item.data() })), seedContent.press);
-          publish();
-        },
-        handleError,
-      ),
-      onSnapshot(
-        doc(db, "profile", "main"),
-        (snapshot) => {
-          if (snapshot.exists()) profile = { id: "main", ...snapshot.data() } as Profile;
-          publish();
-        },
-        handleError,
-      ),
-      onSnapshot(
-        query(collection(db, "timeline"), orderBy("order", "asc")),
-        (snapshot) => {
-          timeline = snapshot.empty
-            ? seedContent.timeline
-            : snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as TimelineItem);
-          publish();
-        },
-        handleError,
-      ),
-      onSnapshot(
-        query(collection(db, "sections"), orderBy("order", "asc")),
-        (snapshot) => {
-          sections = snapshot.empty
-            ? seedContent.sections
-            : snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as PortfolioSection);
-          publish();
-        },
-        handleError,
-      ),
-      onSnapshot(
-        query(collection(db, "labels"), orderBy("order", "asc")),
-        (snapshot) => {
-          labels = snapshot.empty
-            ? seedContent.labels
-            : snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as PortfolioLabel);
-          publish();
-        },
-        handleError,
-      ),
-    ];
+      }));
+    }
 
-    return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
-  }, []);
+    watch("profile", (done) => onSnapshot(doc(db, "profile", "main"), (snapshot) => {
+      if (snapshot.exists()) content.profile = { ...snapshot.data(), id: "main" } as Profile;
+      done(snapshot.exists());
+    }, () => done(false)));
 
-  return { content, loading, source };
+    if (page === "home" || page === "admin") {
+      watch("press", (done) => onSnapshot(collection(db, "press"), (snapshot) => {
+        content.press = resolvePressContent(snapshot.docs.map((item) => ({ id: item.id, data: item.data() })), seedContent.press);
+        done(!snapshot.empty);
+      }, () => done(false)));
+    }
+    if (page !== "portfolio") {
+      const timeline = collection(db, "timeline");
+      const records = page === "home" ? query(timeline, where("section", "==", "talks")) : query(timeline, orderBy("order"));
+      watch("timeline", (done) => onSnapshot(records, (snapshot) => {
+        if (!snapshot.empty) content.timeline = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as TimelineItem);
+        done(!snapshot.empty);
+      }, () => done(false)));
+      watch("entries", (done) => onSnapshot(collection(db, "talkEntries"), (snapshot) => {
+        entries = snapshot.docs.map((item) => item.data() as SavedTalkEntry);
+        done(!snapshot.empty);
+      }, () => done(false)));
+    }
+    if (page === "careers" || page === "admin") {
+      watch("sections", (done) => onSnapshot(query(collection(db, "sections"), orderBy("order")), (snapshot) => {
+        if (!snapshot.empty) content.sections = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as PortfolioSection);
+        done(!snapshot.empty);
+      }, () => done(false)));
+      watch("labels", (done) => onSnapshot(query(collection(db, "labels"), orderBy("order")), (snapshot) => {
+        if (!snapshot.empty) content.labels = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as PortfolioLabel);
+        done(!snapshot.empty);
+      }, () => done(false)));
+    }
+
+    return () => {
+      stopped = true;
+      clearTimeout(timeout);
+      listeners.forEach((unsubscribe) => unsubscribe());
+    };
+  }, [page]);
+
+  return state;
 }

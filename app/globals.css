@@ -644,3 +644,18 @@ select:focus-visible {
   .photo-viewer-next { right: calc(50% - 3.5rem); }
   .photo-viewer-figure img { max-height: calc(100dvh - 14rem); }
 }
+
+/* With scripts disabled, the static fallback stays visible. */
+html[data-starting] [data-initializing] > * {
+  visibility: hidden;
+}
+
+html[data-starting] [data-initializing]::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+}

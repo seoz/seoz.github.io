@@ -31,12 +31,12 @@ type FirebaseServices = {
 
 let services: FirebaseServices | null = null;
 
-export function getFirebaseServices(): FirebaseServices {
+function firebaseApp() {
   if (!firebaseEnvironment.configured || !requiredEnvironment.databaseId) {
     throw new Error(`Firebase configuration is incomplete: ${missingKeys.join(", ")}`);
   }
 
-  if (services) return services;
+  if (getApps().length) return getApp();
 
   const config: FirebaseOptions = {
     apiKey: requiredEnvironment.apiKey,
@@ -48,11 +48,20 @@ export function getFirebaseServices(): FirebaseServices {
     measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
   };
 
-  const app = getApps().length ? getApp() : initializeApp(config);
+  return initializeApp(config);
+}
+
+export function getPublicDatabase() {
+  return getFirestore(firebaseApp(), requiredEnvironment.databaseId!);
+}
+
+export function getFirebaseServices(): FirebaseServices {
+  if (services) return services;
+  const app = firebaseApp();
   services = {
     app,
     auth: getAuth(app),
-    db: getFirestore(app, requiredEnvironment.databaseId),
+    db: getPublicDatabase(),
     storage: getStorage(app),
   };
 

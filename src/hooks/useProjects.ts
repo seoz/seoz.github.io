@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { seedProjects } from "@/src/data/seed";
-import { firebaseEnvironment, getFirebaseServices } from "@/src/lib/firebase";
+import { firebaseEnvironment, getPublicDatabase } from "@/src/lib/firebase";
 import { isValidProject } from "@/src/lib/projects";
 
 export function useProjects(enabled = true) {
@@ -12,7 +12,7 @@ export function useProjects(enabled = true) {
 
   useEffect(() => {
     if (!enabled || !firebaseEnvironment.configured) return;
-    const { db } = getFirebaseServices();
+    const db = getPublicDatabase();
     return onSnapshot(query(collection(db, "projects"), orderBy("order")), (snapshot) => {
       setProjects(snapshot.docs.flatMap((doc) => {
         const project = doc.data();

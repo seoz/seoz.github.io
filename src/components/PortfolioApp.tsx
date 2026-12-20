@@ -33,6 +33,7 @@ import type { Language, PortfolioContent, TimelineItem } from "@/src/types/conte
 
 type PortfolioAppProps = {
   previewContent?: PortfolioContent;
+  portrait?: { avatar: string } | null;
   page?: "home" | "careers" | "portfolio";
 };
 
@@ -46,6 +47,14 @@ const archiveSectionAccents: Record<string, string> = {
   awards: "#9b6a16",
   education: "#476174",
 };
+
+function readPreference(key: "language" | "theme") {
+  try {
+    return window.localStorage.getItem(`portfolio-${key}`);
+  } catch {
+    return null;
+  }
+}
 
 function ProfileImage({ src, name }: { src: string; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -66,6 +75,7 @@ function ProfileImage({ src, name }: { src: string; name: string }) {
     <img
       className="h-44 w-full object-cover object-top grayscale-[8%] sm:h-56 lg:h-full lg:min-h-[496px]"
       src={src}
+      fetchPriority="high"
       alt={`Portrait of ${name}`}
       onError={() => setFailed(true)}
     />
@@ -264,8 +274,8 @@ function TimelineCard({
   );
 }
 
-export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProps) {
-  const portfolio = usePortfolioContent();
+export function PortfolioApp({ previewContent, page = "home", portrait }: PortfolioAppProps) {
+  const portfolio = usePortfolioContent(page);
   const content = previewContent ?? portfolio.content;
   const loading = previewContent ? false : portfolio.loading;
   const [language, setLanguage] = useState<Language>(DEFAULT_LANGUAGE);
@@ -279,35 +289,40 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
   const [preferencesReady, setPreferencesReady] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const params = new URLSearchParams(window.location.search);
-      const fromQuery = normalizeLanguage(params.get("lang"));
-      const fromStorage = normalizeLanguage(window.localStorage.getItem("portfolio-language"));
-      setLanguage(fromQuery ?? fromStorage ?? DEFAULT_LANGUAGE);
-
-      const storedTheme = window.localStorage.getItem("portfolio-theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setTheme(storedTheme === "dark" || (!storedTheme && prefersDark) ? "dark" : "light");
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const query = normalizeLanguage(new URLSearchParams(window.location.search).get("lang"));
+      const next = query ?? normalizeLanguage(readPreference("language")) ?? DEFAULT_LANGUAGE;
+      const saved = readPreference("theme");
+      const dark = saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.starting = "ready";
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.lang = next;
+      setLanguage(next);
+      setTheme(dark ? "dark" : "light");
       setPreferencesReady(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    });
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
     if (!preferencesReady) return;
     document.documentElement.lang = language;
-    window.localStorage.setItem("portfolio-language", language);
-    document.cookie = `portfolio-language=${language}; path=/; max-age=31536000; SameSite=Lax`;
-    const url = new URL(window.location.href);
-    url.searchParams.set("lang", language);
-    window.history.replaceState({}, "", url);
-  }, [language, preferencesReady]);
-
-  useEffect(() => {
-    if (!preferencesReady) return;
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("portfolio-theme", theme);
-  }, [preferencesReady, theme]);
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("lang") !== language) {
+      url.searchParams.set("lang", language);
+      window.history.replaceState(window.history.state, "", url);
+    }
+    try {
+      window.localStorage.setItem("portfolio-language", language);
+      window.localStorage.setItem("portfolio-theme", theme);
+      document.cookie = `portfolio-language=${language}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {
+      // The current page still works when browser storage is blocked.
+    }
+  }, [language, theme, preferencesReady]);
 
   const changeLanguage = (next: Language) => {
     setLanguage(next);
@@ -320,6 +335,10 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
 
   const copy = uiCopy[language];
   const profile = content.profile;
+  const waiting = !preferencesReady || (page === "home" && loading);
+  const optimized = portrait?.avatar && (loading || portrait.avatar === profile.avatarUrl.split("?")[0]);
+  const avatarUrl = optimized ? "/portrait-live.webp" :
+    portrait && profile.avatarUrl === "/seoz.jpg" ? "/portrait-seed.webp" : profile.avatarUrl;
   const visibleSections = useMemo(
     () => {
       const sections = content.sections.filter((section) => section.visible).sort((a, b) => a.order - b.order);
@@ -423,7 +442,7 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
   const googleYears = Math.max(0, today.getFullYear() - 2015 - (today.getMonth() < 2 ? 1 : 0));
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--canvas)] text-[var(--ink)]">
+    <div data-initializing={waiting || undefined} className="min-h-screen overflow-x-clip bg-[var(--canvas)] text-[var(--ink)]">
       <header className="site-header sticky top-0 z-50 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--canvas)_88%,transparent)] backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center justify-between gap-2 px-3 py-2 md:flex-nowrap md:py-0 sm:px-5 md:h-[72px] md:px-8 lg:px-12">
           <Link className="min-w-0 max-w-[50%] truncate text-sm font-black tracking-[0.04em] md:max-w-none md:text-xl md:tracking-[0.12em]" href={`/?lang=${language}`}>
@@ -482,7 +501,7 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
               </div>
             </div>
             <div className="col-start-1 row-start-1 self-stretch lg:h-full">
-              <ProfileImage src={profile.avatarUrl} name={localize(profile.name, language)} />
+              <ProfileImage src={avatarUrl} name={localize(profile.name, language)} />
             </div>
           </div>
         </aside>
@@ -597,7 +616,7 @@ export function PortfolioApp({ previewContent, page = "home" }: PortfolioAppProp
                     <span className={`relative block aspect-video overflow-hidden ${item.kind === "book" ? "bg-white p-4" : "bg-[var(--surface-soft)]"}`}>
                       {item.image && <img
                         className={`h-full w-full transition duration-500 group-hover:scale-[1.025] ${item.kind === "book" ? "object-contain object-center" : item.kind === "article" ? "object-cover object-top" : item.kind === "linkedin" ? "object-cover object-[center_28%]" : "object-cover object-center"}`}
-                        src={item.image}
+                        src={portrait && item.image === "/seoz.jpg" ? "/portrait-seed.webp" : item.image}
                         alt={localize(item.imageAlt, language)}
                         loading="lazy"
                         decoding="async"

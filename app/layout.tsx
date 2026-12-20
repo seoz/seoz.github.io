@@ -34,6 +34,18 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://firestore.googleapis.com" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){
+          var root=document.documentElement;
+          root.dataset.starting="true";
+          setTimeout(function(){if(root.dataset.starting==="true")delete root.dataset.starting},6500);
+          try {
+            var theme=localStorage.getItem("portfolio-theme");
+            root.dataset.theme=theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+          } catch {}
+        })()` }} />
+      </head>
       <body>{children}</body>
     </html>
   );
