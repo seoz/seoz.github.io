@@ -20,7 +20,7 @@ The bundled fallback portrait is stored at `public/seoz.jpg`. Replacing that fil
 
 Home shows the selected language, profile, Press and talk statistics together after the first reads. If a read fails or takes longer than 4.5 seconds after the listeners start, bundled content fills the gap. Live updates continue. Without Firebase configuration the site uses seed content directly.
 
-Both `npm run dev` and `npm run build` prepare 960px WebP portraits with sharp. The original remains intact. Only the configured Firebase bucket's public portrait is eligible for remote optimization. Changed URLs use the live image until the next build. Generated portraits and lookup metadata are ignored by Git.
+Both `npm run dev` and `npm run build` prepare 384, 640 and 960px WebP portraits with sharp. The browser selects a size based on the layout and pixel density. Press images start loading within 200px of the viewport. The original remains intact. Only the configured Firebase bucket's public portrait is eligible for remote optimization. Changed URLs use the live image until the next build. Generated portraits and lookup metadata are ignored by Git.
 
 Items with missing section metadata remain visible in a bilingual fallback group. The Archive fallback is curated from Daniel's public [`profile.md`](https://seoz.github.io/profile.md): talks are grouped into compact yearly digests, while career, mentoring, open-source work, research, awards, and education retain dedicated records in English and Korean.
 

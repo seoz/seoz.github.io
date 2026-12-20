@@ -5,7 +5,7 @@ import { isImagePath, isWebUrl } from "@/src/lib/publicUrls";
 import { Projects } from "@/src/components/Projects";
 import { PhotoGallery } from "@/src/components/PhotoGallery";
 import { entryImages, filterTalkEntries } from "@/src/lib/talkEntries";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import {
@@ -71,14 +71,43 @@ function ProfileImage({ src, name }: { src: string; name: string }) {
     );
   }
 
+  const base = src === "/portrait-live.webp" || src === "/portrait-seed.webp" ? src.slice(0, -5) : null;
   return (
     <img
+      srcSet={base ? `${base}-384.webp 384w, ${base}-640.webp 640w, ${src} 960w` : undefined}
+      sizes={base ? "(min-width: 1024px) 360px, (min-width: 640px) 168px, 128px" : undefined}
       className="h-44 w-full object-cover object-top grayscale-[8%] sm:h-56 lg:h-full lg:min-h-[496px]"
       src={src}
       fetchPriority="high"
       alt={`Portrait of ${name}`}
       onError={() => setFailed(true)}
     />
+  );
+}
+
+// Native lazy loading can start well before Press is visible, even for hidden seed cards.
+function PressImage({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const frame = useRef<HTMLSpanElement>(null);
+  const [nearby, setNearby] = useState(false);
+
+  useEffect(() => {
+    if (nearby || !frame.current) return;
+    if (!("IntersectionObserver" in window)) {
+      const timer = setTimeout(() => setNearby(true), 0);
+      return () => clearTimeout(timer);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setNearby(true);
+    }, { rootMargin: "200px" });
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, [nearby]);
+
+  return (
+    <span ref={frame} className="block h-full w-full">
+      {nearby && <img className={className} src={src} alt={alt} decoding="async" />}
+      <noscript><img className={className} src={src} alt={alt} loading="lazy" /></noscript>
+    </span>
   );
 }
 
@@ -614,12 +643,10 @@ export function PortfolioApp({ previewContent, page = "home", portrait }: Portfo
                     aria-label={`${localize(item.title, language)} — ${copy.pressOpen}`}
                   >
                     <span className={`relative block aspect-video overflow-hidden ${item.kind === "book" ? "bg-white p-4" : "bg-[var(--surface-soft)]"}`}>
-                      {item.image && <img
+                      {item.image && <PressImage
                         className={`h-full w-full transition duration-500 group-hover:scale-[1.025] ${item.kind === "book" ? "object-contain object-center" : item.kind === "article" ? "object-cover object-top" : item.kind === "linkedin" ? "object-cover object-[center_28%]" : "object-cover object-center"}`}
                         src={portrait && item.image === "/seoz.jpg" ? "/portrait-seed.webp" : item.image}
                         alt={localize(item.imageAlt, language)}
-                        loading="lazy"
-                        decoding="async"
                       />}
                       <span className="absolute bottom-3 left-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#10243e] text-white shadow-lg" aria-hidden="true">
                         <ItemIcon size={16} />

@@ -4,15 +4,27 @@ import sharp from "sharp";
 const { NEXT_PUBLIC_FIREBASE_PROJECT_ID: project, NEXT_PUBLIC_FIREBASE_DATABASE_ID: database,
   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: bucket } = process.env;
 
+const variants = [384, 640, 960].map((width) => ({
+  width, suffix: width === 960 ? "" : `-${width}`,
+}));
+
 async function optimize(bytes, name) {
+  for (const { width, suffix } of variants) {
+    await writePortrait(bytes, name + suffix, width);
+  }
+}
+
+async function writePortrait(bytes, name, width) {
   const result = await sharp(bytes, { limitInputPixels: 40000000 })
-    .rotate().resize({ width: 960, withoutEnlargement: true }).webp({ quality: 84 })
+    .rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 84 })
     .toFile(`public/${name}.webp`);
   console.log(`${name}: ${bytes.length} → ${result.size} bytes`);
 }
 
 await optimize(await readFile("public/seoz.jpg"), "portrait-seed");
-await rm("public/portrait-live.webp", { force: true });
+for (const { suffix } of variants) {
+  await rm(`public/portrait-live${suffix}.webp`, { force: true });
+}
 let avatar = "";
 if (project && database && bucket) {
   try {

@@ -56,5 +56,5 @@ client_secret*.json
 
 # Generated portrait derivatives and public URL lookup
 /.portrait.json
-/public/portrait-seed.webp
-/public/portrait-live.webp
+/public/portrait-seed*.webp
+/public/portrait-live*.webp
