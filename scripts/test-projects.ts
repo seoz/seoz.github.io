@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { seedProjects } from "../src/data/seed";
-import { categoriesFor, isValidProject, projectGroups } from "../src/lib/projects";
+import { categoriesFor, isValidProject, projectGroups, projectOrderUpdates } from "../src/lib/projects";
 
 const project = {
   id: "sample", title: { en: "Sample", ko: "예시" },
@@ -26,6 +26,15 @@ const rows = [game, project, scanner];
 assert.deepEqual(projectGroups(rows).map(({ id, items }) => [id, items.map((p) => p.id)]), [
   ["games", [game.id]], ["ai", [scanner.id]], ["productivity", [scanner.id]], ["uncategorized", [project.id]],
 ]);
+assert.deepEqual(projectOrderUpdates(rows, scanner.id, game.id), [
+  { id: scanner.id, order: 1 }, { id: game.id, order: 2 }, { id: project.id, order: 3 },
+]);
+assert.deepEqual(projectOrderUpdates(rows, game.id, project.id), [
+  { id: project.id, order: 1 }, { id: game.id, order: 2 },
+]);
+assert.deepEqual(projectOrderUpdates(rows, game.id, game.id), []);
+assert.deepEqual(projectOrderUpdates(rows, game.id, "gone"), []);
+assert.deepEqual(rows.map((row) => row.order), [1, 2, 3]);
 for (const value of [project, { ...project, categories: [] }, edited]) assert.ok(isValidProject(value, project.id));
 for (const changes of invalid) assert.equal(isValidProject({ ...project, ...changes }, project.id), false);
 console.log("Project validation and empty seed passed.");

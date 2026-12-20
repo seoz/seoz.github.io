@@ -102,6 +102,8 @@ In `/admin/`, choose **Portfolio → Add project**. Fill in both languages and c
 
 Select multiple categories in **Portfolio → Edit** and save. The public filters show only populated categories with counts. Clearing all checkboxes explicitly marks a project as uncategorized. Existing projects start with suggested categories until edited.
 
+Drag the handle in the Portfolio list to reorder, or use the up and down buttons. Keyboard users can focus the handle, press Space, move with the arrow keys, then press Space to save or Escape to cancel. A drop saves the new order immediately.
+
 For the category rollout, publish the updated reader before saving categories. Older clients reject documents with extra fields. Deploy the updated Firestore rules before writing categories and refresh open tabs. No Storage rule changes or data migration are needed.
 
 ## Quality checks

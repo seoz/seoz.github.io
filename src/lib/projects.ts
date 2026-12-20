@@ -29,6 +29,17 @@ export function projectGroups(projects: Project[]) {
   })).filter((group) => group.items.length > 0);
 }
 
+export function projectOrderUpdates(projects: Project[], fromId: string, toId: string) {
+  const from = projects.findIndex((item) => item.id === fromId);
+  const to = projects.findIndex((item) => item.id === toId);
+  if (from === to || from < 0 || to < 0) return [];
+  const next = [...projects];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next.flatMap(({ id, order }, index) =>
+    order === index + 1 ? [] : [{ id, order: index + 1 }]);
+}
+
 function validText(value: unknown) {
   return !!value && typeof value === "object" && !Array.isArray(value)
     && Object.keys(value).length === 2 && "en" in value && "ko" in value

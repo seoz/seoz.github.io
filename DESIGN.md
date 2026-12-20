@@ -40,6 +40,8 @@ Public reads and verified Google administrator writes use the existing identity 
 
 Optional `categories` holds up to six unique IDs from `games`, `ai`, `education`, `productivity`, `macos`, and `chrome`. Client validation and Firestore rules enforce the same list. Legacy documents without the field use defaults keyed by the original project IDs. An explicit empty list and unknown legacy IDs resolve to Uncategorized. Bilingual filters preserve the Firestore order and omit empty groups. Project covers still use the existing Storage rules.
 
+The admin list uses dnd-kit pointer and keyboard sensors with a dedicated drag handle plus single-step buttons. A move computes consecutive one-based positions and atomically updates only changed order fields in a Firestore batch. The snapshot listener supplies the displayed order, including rollback for rejected writes. Numeric editing remains available.
+
 ### `timeline/{itemId}`
 
 An ordered activity entity containing localized title, role, organization, location, and Markdown description; period; external links; label IDs; section ID; optional image; feature flag; numeric order; and timestamp. An optional `highlights` list represents compact sub-entries with bilingual titles and notes, one image, and multiple links. The parent Markdown description remains the fallback for older records.

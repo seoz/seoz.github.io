@@ -59,9 +59,10 @@ import type {
 import { seedProfile } from "@/src/data/seed";
 import { isValidFocus } from "@/src/lib/focus";
 import { useProjects } from "@/src/hooks/useProjects";
+import { ProjectList } from "./ProjectList";
 import { projectCategories } from "@/src/types/content";
 import { projectCategoryNames } from "@/src/lib/i18n";
-import { categoriesFor, isValidProject } from "@/src/lib/projects";
+import { categoriesFor, isValidProject, projectOrderUpdates } from "@/src/lib/projects";
 import { isValidPress } from "@/src/lib/press";
 
 const ADMIN_EMAIL = "seojuyung@gmail.com";
@@ -392,6 +393,19 @@ export function AdminDashboard() {
     }
   };
 
+  const moveProject = (from: string, to: string) => {
+    if (saving || projectStatus !== "ready") return;
+    const updates = projectOrderUpdates(projects, from, to);
+    if (!updates.length) return;
+    runMutation(async () => {
+      const batch = writeBatch(db);
+      for (const { id, order } of updates) {
+        batch.update(doc(db, "projects", id), { order });
+      }
+      await batch.commit();
+    }, "Project order saved.");
+  };
+
   const moveTimeline = (items: TimelineItem[], index: number, direction: -1 | 1) => {
     const targetIndex = index + direction;
     if (targetIndex < 0 || targetIndex >= items.length) return;
@@ -651,24 +665,24 @@ export function AdminDashboard() {
                     order: Math.min(10000, (projects.at(-1)?.order ?? 0) + 1),
                   })}><Plus size={16} /> Add project</AdminButton>
                   {projects.length === 0 && <p className="mt-6">No projects yet. Add your first project to publish it here.</p>}
-                  <ol className="mt-6 divide-y divide-[var(--line)]">
-                    {projects.map((project) => (
-                      <li key={project.id} className="flex flex-wrap items-center justify-between gap-4 py-5">
-                        <div className="min-w-0 [overflow-wrap:anywhere]">
-                          <h2 className="font-black">{project.order} · {project.title.en}</h2>
-                          <p lang="ko" className="text-sm text-[var(--muted)]">{project.title.ko}</p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <AdminButton variant="secondary" disabled={saving} onClick={() => setProjectDraft(project)}><Pencil size={15} /> Edit</AdminButton>
-                          <AdminButton variant="danger" disabled={saving} onClick={() => {
-                            if (window.confirm(`Delete “${project.title.en}” from the portfolio? This cannot be undone.`)) {
-                              runMutation(() => deleteDoc(doc(db, "projects", project.id)), "Project deleted.");
-                            }
-                          }}><Trash2 size={15} /> Delete</AdminButton>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+                  {projects.length > 1 && (
+                    <p className="mt-6 text-sm text-[var(--muted)]">Drag a handle or use the arrows to reorder. Changes save automatically.</p>
+                  )}
+                  <ProjectList
+                    projects={projects}
+                    disabled={saving}
+                    onMove={moveProject}
+                    actions={(project) => (
+                      <>
+                        <AdminButton variant="secondary" disabled={saving} onClick={() => setProjectDraft(project)}><Pencil size={15} /> Edit</AdminButton>
+                        <AdminButton variant="danger" disabled={saving} onClick={() => {
+                          if (window.confirm(`Delete “${project.title.en}” from the portfolio? This cannot be undone.`)) {
+                            runMutation(() => deleteDoc(doc(db, "projects", project.id)), "Project deleted.");
+                          }
+                        }}><Trash2 size={15} /> Delete</AdminButton>
+                      </>
+                    )}
+                  />
                 </div>
               )}
             </div>
