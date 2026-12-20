@@ -53,6 +53,6 @@
   "type": "module",
   "overrides": {
     "glob@10": "14.0.9",
-    "fflate@0.7.3": "0.7.5"
+    "fflate": "0.7.5"
   }
 }
