@@ -9,6 +9,7 @@
 - Use `react-markdown` without raw HTML support for authored descriptions.
 - Keep admin authorization fail-closed and repeat all client checks in backend security rules.
 - Update `README.md` and `DESIGN.md` whenever behavior, setup, schema, security, or architecture changes.
+- When the local link file `outputs/project-docs.md` is present, update the linked Google Doc during relevant project work. Keep operational changes in Tools and security findings, fixes and verification in the security report tab. Keep the link file private. If access fails, report what remains unsynced.
 - Before handoff, run `npm run lint` and `npm run build`.
 
 <!-- BEGIN:nextjs-agent-rules -->
