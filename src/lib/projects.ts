@@ -1,4 +1,33 @@
-import type { Project } from "@/src/types/content";
+import { projectCategories, type Project, type ProjectCategory } from "@/src/types/content";
+
+// Defaults for projects published before categories were available.
+const originalCategories = new Map<string, ProjectCategory[]>([
+  ["mochi-shooter", ["games"]],
+  ["mochi-defense", ["games"]],
+  ["vocapros", ["education"]],
+  ["earnit", ["ai", "education"]],
+  ["skyvolt", ["games"]],
+  ["desktag", ["productivity", "macos"]],
+  ["receipts-scanner", ["ai", "productivity"]],
+  ["focus-time", ["productivity", "macos"]],
+  ["image-markup", ["productivity", "chrome"]],
+  ["bookmark-smart", ["productivity", "chrome"]],
+  ["quickpaste", ["productivity", "chrome"]],
+]);
+
+export function categoriesFor(project: Project): ProjectCategory[] {
+  return project.categories ?? originalCategories.get(project.id) ?? [];
+}
+
+export function projectGroups(projects: Project[]) {
+  return [...projectCategories, "uncategorized" as const].map((id) => ({
+    id,
+    items: projects.filter((project) => {
+      const categories = categoriesFor(project);
+      return id === "uncategorized" ? !categories.length : categories.includes(id);
+    }),
+  })).filter((group) => group.items.length > 0);
+}
 
 function validText(value: unknown) {
   return !!value && typeof value === "object" && !Array.isArray(value)
@@ -16,7 +45,11 @@ function optionalUrl(value: unknown, image = false) {
 export function isValidProject(value: unknown, id: string): value is Project {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const data = value as Record<string, unknown>;
-  return Object.keys(data).length === 7 && data.id === id && /^[a-zA-Z0-9_-]{1,80}$/.test(id)
+  const { categories } = data;
+  if ("categories" in data && (!Array.isArray(categories)
+    || categories.length > projectCategories.length || new Set(categories).size !== categories.length
+    || !categories.every((id) => projectCategories.includes(id)))) return false;
+  return Object.keys(data).length === ("categories" in data ? 8 : 7) && data.id === id && /^[a-zA-Z0-9_-]{1,80}$/.test(id)
     && validText(data.title) && validText(data.description)
     && optionalUrl(data.image, true) && optionalUrl(data.demoUrl) && optionalUrl(data.sourceUrl)
     && typeof data.order === "number" && Number.isInteger(data.order) && data.order >= 0 && data.order <= 10000;

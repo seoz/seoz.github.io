@@ -200,10 +200,18 @@ service cloud.firestore {
         && text.ko.matches('[\\s\\S]*\\S[\\s\\S]*');
     }
 
+    function validProjectCategories(data) {
+      return !('categories' in data) || (data.categories is list
+        && data.categories.size() <= 6
+        && data.categories.hasOnly(['games', 'ai', 'education', 'productivity', 'macos', 'chrome'])
+        && data.categories.toSet().size() == data.categories.size());
+    }
+
     match /projects/{projectId} {
       allow read: if true;
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['id', 'title', 'description', 'image', 'demoUrl', 'sourceUrl', 'order'])
+        && request.resource.data.keys().hasOnly(['id', 'title', 'description', 'image', 'demoUrl', 'sourceUrl', 'order', 'categories'])
+        && validProjectCategories(request.resource.data)
         && projectId.matches('[a-zA-Z0-9_-]{1,80}') && request.resource.data.id == projectId
         && validProjectText(request.resource.data.title)
         && validProjectText(request.resource.data.description)

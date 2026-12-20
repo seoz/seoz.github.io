@@ -105,7 +105,11 @@ export type PortfolioContent = {
   labels: PortfolioLabel[];
 };
 
+export const projectCategories = ["games", "ai", "education", "productivity", "macos", "chrome"] as const;
+export type ProjectCategory = typeof projectCategories[number];
+
 export type Project = {
+  categories?: ProjectCategory[];
   id: string;
   title: LocalizedText;
   description: LocalizedText;

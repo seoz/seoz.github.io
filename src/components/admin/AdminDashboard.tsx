@@ -59,7 +59,9 @@ import type {
 import { seedProfile } from "@/src/data/seed";
 import { isValidFocus } from "@/src/lib/focus";
 import { useProjects } from "@/src/hooks/useProjects";
-import { isValidProject } from "@/src/lib/projects";
+import { projectCategories } from "@/src/types/content";
+import { projectCategoryNames } from "@/src/lib/i18n";
+import { categoriesFor, isValidProject } from "@/src/lib/projects";
 import { isValidPress } from "@/src/lib/press";
 
 const ADMIN_EMAIL = "seojuyung@gmail.com";
@@ -595,6 +597,29 @@ export function AdminDashboard() {
                     <legend className="px-2 text-lg font-black">{projectDraft.id ? "Edit project" : "New project"}</legend>
                     <p className="text-sm text-[var(--muted)]">Saving publishes this project. Title and description are required in both languages.</p>
                     <LocalizedFields label="Title" value={projectDraft.title} onChange={(title) => setProjectDraft({ ...projectDraft, title })} />
+                    <fieldset>
+                      <legend className="mb-2 text-xs font-black uppercase tracking-wider text-[var(--muted)]">Categories</legend>
+                      <div className="flex flex-wrap gap-2">
+                        {projectCategories.map((id) => {
+                          const selected = categoriesFor(projectDraft);
+                          const checked = selected.includes(id);
+                          return (
+                            <label key={id} className={`filter-button min-h-11 cursor-pointer ${checked ? "active" : ""}`}>
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => setProjectDraft({
+                                  ...projectDraft,
+                                  categories: checked ? selected.filter((item) => item !== id) : [...selected, id],
+                                })}
+                              />
+                              {projectCategoryNames[id].en}
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <p className="mt-2 text-xs text-[var(--muted)]">Select any number of categories. Clear all to mark this project as uncategorized.</p>
+                    </fieldset>
                     <LocalizedFields label="Description (Markdown)" multiline value={projectDraft.description} onChange={(description) => setProjectDraft({ ...projectDraft, description })} />
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field label="Project URL (optional)">
@@ -622,7 +647,7 @@ export function AdminDashboard() {
               ) : projectStatus === "ready" && (
                 <div className="mt-8">
                   <AdminButton disabled={saving} onClick={() => setProjectDraft({
-                    id: "", title: emptyLocalized(), description: emptyLocalized(), image: "", demoUrl: "", sourceUrl: "",
+                    id: "", categories: [], title: emptyLocalized(), description: emptyLocalized(), image: "", demoUrl: "", sourceUrl: "",
                     order: Math.min(10000, (projects.at(-1)?.order ?? 0) + 1),
                   })}><Plus size={16} /> Add project</AdminButton>
                   {projects.length === 0 && <p className="mt-6">No projects yet. Add your first project to publish it here.</p>}

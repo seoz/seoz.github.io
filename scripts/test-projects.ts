@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { seedProjects } from "../src/data/seed";
-import { isValidProject } from "../src/lib/projects";
+import { categoriesFor, isValidProject, projectGroups } from "../src/lib/projects";
 
 const project = {
   id: "sample", title: { en: "Sample", ko: "예시" },
@@ -8,14 +8,25 @@ const project = {
   order: 2, image: "", demoUrl: "", sourceUrl: "",
 };
 const invalid = [
+  { categories: "games" }, { categories: ["missing"] }, { categories: ["ai", "ai"] },
+  { categories: [null] }, { categories: [], extra: true },
   { id: "wrong" }, { extra: true }, { order: -1 }, { order: 10001 }, { order: 1.5 },
   { title: { en: "English" } }, { description: { en: " ", ko: "설명" } },
   { title: { en: "x".repeat(12001), ko: "제목" } }, { image: "//example.org" },
   { demoUrl: "javascript:alert(1)" }, { sourceUrl: "data:text/plain,test" },
 ];
-const edited = { ...project, order: 1, image: "/cover.jpg", demoUrl: "https://example.org", sourceUrl: "https://github.com/example" };
+const edited = { ...project, categories: ["ai", "education"], order: 1, image: "/cover.jpg", demoUrl: "https://example.org", sourceUrl: "https://github.com/example" };
 assert.deepEqual(seedProjects, []);
-for (const value of [project, edited]) assert.ok(isValidProject(value, project.id));
+const game = { ...project, id: "mochi-shooter", order: 1 };
+const scanner = { ...project, id: "receipts-scanner", order: 3 };
+assert.deepEqual(categoriesFor(game), ["games"]);
+assert.deepEqual(categoriesFor({ ...game, categories: [] }), []);
+assert.deepEqual(categoriesFor({ ...game, categories: ["ai"] }), ["ai"]);
+const rows = [game, project, scanner];
+assert.deepEqual(projectGroups(rows).map(({ id, items }) => [id, items.map((p) => p.id)]), [
+  ["games", [game.id]], ["ai", [scanner.id]], ["productivity", [scanner.id]], ["uncategorized", [project.id]],
+]);
+for (const value of [project, { ...project, categories: [] }, edited]) assert.ok(isValidProject(value, project.id));
 for (const changes of invalid) assert.equal(isValidProject({ ...project, ...changes }, project.id), false);
 console.log("Project validation and empty seed passed.");
 
@@ -24,6 +35,7 @@ if (process.argv.includes("--emulator")) {
   assert.ok(host && /^(localhost|127\.0\.0\.1):\d+$/.test(host));
   const url = `http://${host}/v1/projects/demo-portfolio/databases/seozcom/documents/projects/sample`;
   const encode = (value: unknown): unknown => {
+    if (value === null) return { nullValue: null };
     if (typeof value === "string") return { stringValue: value };
     if (typeof value === "number") return Number.isInteger(value) ? { integerValue: value } : { doubleValue: value };
     if (typeof value === "boolean") return { booleanValue: value };
@@ -40,7 +52,7 @@ if (process.argv.includes("--emulator")) {
   });
   const email = "seojuyung@gmail.com";
   const admin = token(email);
-  for (const data of [project, edited]) {
+  for (const data of [project, { ...project, categories: [] }, edited]) {
     const response = await request("PATCH", admin, data);
     assert.ok(response.ok, await response.text());
   }

@@ -38,6 +38,8 @@ The public Portfolio grid and authorized CMS subscribe to projects independently
 
 Public reads and verified Google administrator writes use the existing identity boundary. A document requires a matching 1–80 character alphanumeric, underscore or hyphen ID, nonblank bilingual `title` and `description` (up to 12,000 characters per language), integer `order` from 0 to 10,000, plus `demoUrl`, `sourceUrl` and `image` strings. URLs can be empty or HTTP(S) up to 2,048 characters. Images also accept local paths and use existing admin-only Storage uploads below 5 MB under `portfolio/*`. The public grid renders Markdown without raw HTML. Project links display the domain without a leading `www.` and open the full saved URL in a new tab. Edits update existing documents and confirmed deletes remove only the project document.
 
+Optional `categories` holds up to six unique IDs from `games`, `ai`, `education`, `productivity`, `macos`, and `chrome`. Client validation and Firestore rules enforce the same list. Legacy documents without the field use defaults keyed by the original project IDs. An explicit empty list and unknown legacy IDs resolve to Uncategorized. Bilingual filters preserve the Firestore order and omit empty groups. Project covers still use the existing Storage rules.
+
 ### `timeline/{itemId}`
 
 An ordered activity entity containing localized title, role, organization, location, and Markdown description; period; external links; label IDs; section ID; optional image; feature flag; numeric order; and timestamp. An optional `highlights` list represents compact sub-entries with bilingual titles and notes, one image, and multiple links. The parent Markdown description remains the fallback for older records.

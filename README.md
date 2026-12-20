@@ -100,6 +100,10 @@ Deploy the updated Firestore rules to the named database before using the new Po
 
 In `/admin/`, choose **Portfolio → Add project**. Fill in both languages and choose **Save project** to publish immediately on `/portfolio/`. Lower order numbers appear first. Project links display the domain without a leading `www.` and open the full saved URL in a new tab. Use **Edit** to change a project or **Delete** to confirm removal. Uploaded images remain in Storage after removing a project because they may be reused. Careers and Timeline are independent.
 
+Select multiple categories in **Portfolio → Edit** and save. The public filters show only populated categories with counts. Clearing all checkboxes explicitly marks a project as uncategorized. Existing projects start with suggested categories until edited.
+
+For the category rollout, publish the updated reader before saving categories. Older clients reject documents with extra fields. Deploy the updated Firestore rules before writing categories and refresh open tabs. No Storage rule changes or data migration are needed.
+
 ## Quality checks
 
 ```bash

@@ -1,12 +1,23 @@
-import type { Language, LocalizedText } from "@/src/types/content";
+import type { Language, LocalizedText, ProjectCategory } from "@/src/types/content";
 
 export const DEFAULT_LANGUAGE: Language = "en";
+
+export const projectCategoryNames: Record<ProjectCategory | "uncategorized", LocalizedText> = {
+  games: { en: "Games", ko: "게임" },
+  ai: { en: "AI", ko: "AI" },
+  education: { en: "Education", ko: "교육" },
+  productivity: { en: "Productivity", ko: "생산성" },
+  macos: { en: "macOS", ko: "macOS" },
+  chrome: { en: "Chrome extensions", ko: "Chrome 확장 프로그램" },
+  uncategorized: { en: "Uncategorized", ko: "미분류" },
+};
 
 export const uiCopy = {
   en: {
     navHome: "Home",
     navCareers: "Careers",
     navPortfolio: "Portfolio",
+    filterProjects: "Filter projects by category",
     navigation: "Primary navigation",
     portfolioEmpty: "No projects published yet.",
     projectsTitle: "Projects I’ve built",
@@ -71,6 +82,7 @@ export const uiCopy = {
     navHome: "홈",
     navCareers: "커리어",
     navPortfolio: "포트폴리오",
+    filterProjects: "카테고리별 프로젝트 필터",
     navigation: "주 메뉴",
     portfolioEmpty: "아직 공개된 프로젝트가 없습니다.",
     projectsTitle: "직접 만든 프로젝트",
