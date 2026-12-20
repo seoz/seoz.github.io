@@ -32,6 +32,12 @@ Identity and global presentation data: localized name, title, headline, summary,
 
 `main` holds bilingual `eyebrow`, `title`, `body`, and a unique ordered `cardIds` list (maximum 12). Each card document has a matching `id`, a `kind` enum, bilingual `meta`, `title`, and `imageAlt`, plus `image` and `url`. Section configuration cannot be deleted; removing all cards explicitly leaves the introduction visible. Card writes and removal are admin-only; section and card edits publish atomically. Missing configuration preserves seed content for existing installations without a migration.
 
+### `projects/{projectId}`
+
+The public Portfolio grid and authorized CMS subscribe to projects independently of timeline snapshots. The empty `seedProjects` list avoids publishing invented work. Loading, empty, and failed reads have distinct bilingual messages. Records sort by ascending order and document ID. Removing the last record leaves an empty grid.
+
+Public reads and verified Google administrator writes use the existing identity boundary. A document requires a matching 1–80 character alphanumeric, underscore or hyphen ID, nonblank bilingual `title` and `description` (up to 12,000 characters per language), integer `order` from 0 to 10,000, plus `demoUrl`, `sourceUrl` and `image` strings. URLs can be empty or HTTP(S) up to 2,048 characters. Images also accept local paths and use existing admin-only Storage uploads below 5 MB under `portfolio/*`. The public grid renders Markdown without raw HTML. Project links display the domain without a leading `www.` and open the full saved URL in a new tab. Edits update existing documents and confirmed deletes remove only the project document.
+
 ### `timeline/{itemId}`
 
 An ordered activity entity containing localized title, role, organization, location, and Markdown description; period; external links; label IDs; section ID; optional image; feature flag; numeric order; and timestamp. An optional `highlights` list represents compact sub-entries with bilingual titles and notes, one image, and multiple links. The parent Markdown description remains the fallback for older records.

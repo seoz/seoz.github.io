@@ -1,7 +1,7 @@
 import { normalizeTalkItem } from "../lib/talkEntries";
 import { seedPress } from "@/src/data/press";
 import { profileArchiveTimeline } from "@/src/data/profileArchive";
-import type { PortfolioContent, PortfolioLabel, PortfolioSection, Profile } from "@/src/types/content";
+import type { PortfolioContent, PortfolioLabel, PortfolioSection, Profile, Project } from "@/src/types/content";
 
 const UPDATED_AT = "2026-09-01T00:00:00.000Z";
 
@@ -63,3 +63,6 @@ export const seedContent: PortfolioContent = {
   sections: seedSections,
   labels: seedLabels,
 };
+
+// Only projects explicitly added by the owner belong in the portfolio.
+export const seedProjects: Project[] = [];

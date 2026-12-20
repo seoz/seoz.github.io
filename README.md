@@ -88,6 +88,7 @@ No Gemini integration is used. If one is added later, keep its key in Firebase S
 
 - `profile/main`: bilingual identity, headline, summary, contact, portrait, social links, and optional `focus` with a bilingual `label` and up to six bilingual `items` (1–120 characters per language). Older profiles use the seeded focus; an empty saved list hides the strip.
 - `press/main`: bilingual `eyebrow`, `title`, `body`, and `cardIds` defining the display order of up to 12 cards. `press/{cardId}` contains `id`, `kind` (`linkedin`, `book`, `video`, `article`), bilingual `meta`, `title`, `imageAlt`, `image`, and `url`. A missing or invalid configuration uses the bundled fallback; an explicitly empty card list stays empty. **Save press** commits the introduction, cards, order, and removals atomically. No manual reseeding is required.
+- `projects/{id}` stores one independently published project with bilingual title and Markdown description, optional cover image, project URL and source URL, and numeric display order. An empty collection stays empty. Seed imports never populate projects.
 - `timeline/{id}`: bilingual activity records with dates, roles, organizations, Markdown descriptions, links, labels, images, sections, and ordering. An optional bounded `highlights` list adds bilingual per-line notes, images, and links while preserving the Markdown description as a compatibility fallback.
 - `sections/{id}`: bilingual group names, visibility, and ordering.
 - `labels/{id}`: bilingual filter labels and accessible accent colors.
@@ -104,6 +105,8 @@ Security and architecture decisions are documented in [DESIGN.md](./DESIGN.md).
 
 ## Firebase Hosting deployment
 
+node --import tsx scripts/test-projects.ts
+npx firebase emulators:exec --only firestore --project demo-portfolio 'node --import tsx scripts/test-projects.ts --emulator'
 Production uses a standard Next.js static export, served by Firebase Hosting. `npm run build` creates `out/` with separate Home, Careers, and admin routes. The historical Vite/Vinext/Sites files are retained for reference and are not used by the production scripts. Tailwind runs through `postcss.config.mjs`.
 
 The default project in `.firebaserc` is `seoz-com`; Firestore uses the named database `seozcom`. Set all required `NEXT_PUBLIC_FIREBASE_*` values before building, and set `NEXT_PUBLIC_SITE_URL=https://seoz.com`. These public values are embedded in the browser build; changing them requires a rebuild. Never commit `.env.local` or credential JSON.

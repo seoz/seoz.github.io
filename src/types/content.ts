@@ -104,3 +104,13 @@ export type PortfolioContent = {
   sections: PortfolioSection[];
   labels: PortfolioLabel[];
 };
+
+export type Project = {
+  id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  image: string;
+  demoUrl: string;
+  sourceUrl: string;
+  order: number;
+};
