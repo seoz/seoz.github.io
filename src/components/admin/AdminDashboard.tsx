@@ -43,6 +43,7 @@ import {
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { usePortfolioContent } from "@/src/hooks/usePortfolioContent";
+import { adminSessionRemaining } from "@/src/lib/adminSession";
 import { firebaseEnvironment, getFirebaseServices } from "@/src/lib/firebase";
 import type {
   LocalizedText,
@@ -66,7 +67,6 @@ import { projectCategoryNames } from "@/src/lib/i18n";
 import { categoriesFor, isValidProject, projectOrderUpdates } from "@/src/lib/projects";
 import { isValidPress } from "@/src/lib/press";
 
-const ADMIN_EMAIL = "seojuyung@gmail.com";
 type AdminTab = "overview" | "profile" | "press" | "projects" | "timeline" | "sections" | "labels";
 type AuthStatus = "loading" | "signed-out" | "authorized" | "denied";
 
@@ -245,7 +245,7 @@ function SignInScreen({ status, error, onSignIn }: { status: AuthStatus; error: 
         ) : status === "denied" ? (
           <div className="mt-7 border-l-4 border-[#ff5b45] bg-white p-5">
             <p className="font-black">Access denied.</p>
-            <p className="mt-2 text-sm leading-6 text-[#5f6a76]">Only {ADMIN_EMAIL} can open this workspace. The other account was signed out.</p>
+            <p className="mt-2 text-sm leading-6 text-[#5f6a76]">Sign in again with an authorized account.</p>
           </div>
         ) : null}
 
@@ -262,12 +262,80 @@ function SignInScreen({ status, error, onSignIn }: { status: AuthStatus; error: 
 }
 
 export function AdminDashboard() {
-  const { content, source } = usePortfolioContent();
   const [authStatus, setAuthStatus] = useState<AuthStatus>(firebaseEnvironment.configured ? "loading" : "signed-out");
   const [user, setUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState("");
+  useEffect(() => {
+    if (!firebaseEnvironment.configured) return;
+    const { auth } = getFirebaseServices();
+    let revision = 0;
+    let expiry: number | undefined;
+    let verifiedUid: string | undefined;
+    const unsubscribe = onIdTokenChanged(auth, async (nextUser) => {
+      const check = ++revision;
+      if (!nextUser) {
+        window.clearTimeout(expiry);
+        verifiedUid = undefined;
+        setUser(null);
+        setAuthStatus("signed-out");
+        return;
+      }
+      if (nextUser.uid !== verifiedUid) {
+        setUser(null);
+        setAuthStatus("loading");
+      }
+      const token = await nextUser.getIdTokenResult().catch(() => null);
+      if (check !== revision || auth.currentUser !== nextUser) return;
+      const remaining = adminSessionRemaining(token, Date.now());
+      if (!remaining) {
+        setUser(null);
+        setAuthStatus("denied");
+        await signOut(auth);
+        return;
+      }
+      window.clearTimeout(expiry);
+      expiry = window.setTimeout(() => {
+        if (auth.currentUser !== nextUser) return;
+        setUser(null);
+        setAuthStatus("signed-out");
+        void signOut(auth);
+      }, remaining);
+      verifiedUid = nextUser.uid;
+      setUser(nextUser);
+      setAuthStatus("authorized");
+    });
+    return () => {
+      revision++;
+      window.clearTimeout(expiry);
+      unsubscribe();
+    };
+  }, []);
+
+  const signIn = async () => {
+    setAuthError("");
+    setAuthStatus("loading");
+    try {
+      const { auth } = getFirebaseServices();
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await signInWithPopup(auth, provider);
+    } catch {
+      setAuthStatus("signed-out");
+      setAuthError("Google sign-in could not be completed.");
+    }
+  };
+
+  if (authStatus !== "authorized" || !user) {
+    return <SignInScreen status={authStatus} error={authError} onSignIn={signIn} />;
+  }
+
+  return <Workspace key={user.uid} user={user} />;
+}
+
+function Workspace({ user }: { user: User }) {
+  const { content, source } = usePortfolioContent();
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
-  const { projects, status: projectStatus } = useProjects(authStatus === "authorized");
+  const { projects, status: projectStatus } = useProjects();
   const [projectDraft, setProjectDraft] = useState<Project | null>(null);
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -289,55 +357,6 @@ export function AdminDashboard() {
     return () => window.clearTimeout(timer);
   }, [content.profile]);
 
-  useEffect(() => {
-    if (!firebaseEnvironment.configured) return;
-    const { auth } = getFirebaseServices();
-    let revision = 0;
-    let verifiedUid: string | undefined;
-    const unsubscribe = onIdTokenChanged(auth, async (nextUser) => {
-      const check = ++revision;
-      if (!nextUser) {
-        verifiedUid = undefined;
-        setUser(null);
-        setAuthStatus("signed-out");
-        return;
-      }
-      if (nextUser.uid !== verifiedUid) {
-        setUser(null);
-        setAuthStatus("loading");
-      }
-      const token = await nextUser.getIdTokenResult().catch(() => null);
-      if (check !== revision || auth.currentUser !== nextUser) return;
-      if (token?.claims.email !== ADMIN_EMAIL || token.claims.email_verified !== true || token.signInProvider !== "google.com") {
-        setUser(null);
-        setAuthStatus("denied");
-        await signOut(auth);
-        return;
-      }
-      verifiedUid = nextUser.uid;
-      setUser(nextUser);
-      setAuthStatus("authorized");
-    });
-    return () => {
-      revision++;
-      unsubscribe();
-    };
-  }, []);
-
-  const signIn = async () => {
-    setAuthError("");
-    setAuthStatus("loading");
-    try {
-      const { auth } = getFirebaseServices();
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      await signInWithPopup(auth, provider);
-    } catch (error) {
-      setAuthStatus("signed-out");
-      setAuthError(error instanceof Error ? error.message : "Google sign-in could not be completed.");
-    }
-  };
-
   const runMutation = async (action: () => Promise<void>, message: string) => {
     setSaving(true);
     setNotice("");
@@ -351,10 +370,6 @@ export function AdminDashboard() {
       setSaving(false);
     }
   };
-
-  if (authStatus !== "authorized" || !user) {
-    return <SignInScreen status={authStatus} error={authError} onSignIn={signIn} />;
-  }
 
   const { db, auth, storage } = getFirebaseServices();
   const orderedTimeline = [...content.timeline].sort((a, b) => a.order - b.order);
@@ -514,7 +529,7 @@ export function AdminDashboard() {
               </div>
               <div className="mt-8 grid gap-5 lg:grid-cols-2">
                 <article className="bg-[var(--ink)] p-7 text-[var(--canvas)]"><Settings2 size={24} className="text-[var(--lime)]" /><h2 className="mt-8 text-2xl font-black">Suggested workflow</h2><ol className="mt-5 space-y-3 text-sm leading-6 text-[color-mix(in_srgb,var(--canvas)_68%,transparent)]"><li>1. Update profile copy and portrait.</li><li>2. Add each new activity in both languages.</li><li>3. Reorder the archive, then open Public view.</li></ol></article>
-                <article className="border border-[var(--line)] bg-[var(--surface)] p-7"><ShieldCheck size={24} className="text-[var(--accent)]" /><h2 className="mt-8 text-2xl font-black">Security is enforced twice</h2><p className="mt-4 text-sm leading-7 text-[var(--muted)]">This screen checks the Google account, and Firebase rules independently reject every write unless the verified email is exactly {ADMIN_EMAIL}.</p></article>
+                <article className="border border-[var(--line)] bg-[var(--surface)] p-7"><ShieldCheck size={24} className="text-[var(--accent)]" /><h2 className="mt-8 text-2xl font-black">Security is enforced twice</h2><p className="mt-4 text-sm leading-7 text-[var(--muted)]">This screen checks the Google account, and Firebase rules independently reject every write unless the approved Google session is verified and less than eight hours old.</p></article>
               </div>
             </div>
           )}

@@ -32,6 +32,8 @@ Items with missing section metadata remain visible in a bilingual fallback group
 4. In **Profile → Current focus**, edit the bilingual label, add or remove focus items, then select **Save profile**. Use **Press** to edit the section heading, description, source/year labels, card titles, image descriptions, destination links, images (URL or upload), and card order. Add or remove cards, then select **Save press**. Both English and Korean text are required. Use the other tabs to update the profile, add and reorder timeline items, manage sections, upload images, and edit filter labels. The timeline editor begins with Section, Date / period, Organization / event, Role, and Team (the stored title), keeping English and Korean fields paired. Timeline records can optionally replace one long description with compact detailed lines; every line supports bilingual copy, a short note, one image, and multiple links.
 5. Choose **Public view** to inspect published changes in a new tab.
 
+The CMS has no public navigation link or redirect from the former path. Bookmark the address. Sign-in is scoped to the browser tab and expires eight hours after Google authentication. Save edits before expiry. Deploy both Firestore and Storage rules with the client.
+
 All other Google accounts are signed out and denied. Firebase rules independently enforce the same allowlist for every database and storage mutation.
 
 ## Local setup

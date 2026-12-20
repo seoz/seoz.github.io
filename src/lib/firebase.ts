@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
+import { browserPopupRedirectResolver, browserSessionPersistence, initializeAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
 
@@ -60,7 +60,10 @@ export function getFirebaseServices(): FirebaseServices {
   const app = firebaseApp();
   services = {
     app,
-    auth: getAuth(app),
+    auth: initializeAuth(app, {
+      persistence: browserSessionPersistence,
+      popupRedirectResolver: browserPopupRedirectResolver,
+    }),
     db: getPublicDatabase(),
     storage: getStorage(app),
   };
